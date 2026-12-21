@@ -129,8 +129,8 @@ const vps = parseViewpoints({ viewpoints: [
 ]});
 assert.equal(vps.length, 2);
 assert.equal(vps[0].id, 'b'); // newest on top
-assert.ok(indexHtml.includes('id="vpForm"') && indexHtml.includes('作手觀點'));
-assert.ok(appJs.includes('VIEWPOINTS_KEY') && appJs.includes('viewpoints }')); // backup includes viewpoints
+assert.ok(indexHtml.includes('作手觀點') && !indexHtml.includes('id="vpForm"'));
+assert.ok(appJs.includes('sync.enc.json'));
 console.log('Viewpoint checks passed.');
 
 // Encrypted sync: AES-GCM/PBKDF2 round trip, wrong key rejected, merge dedupes
@@ -170,6 +170,18 @@ assert.equal(app.decideHoldingsSync({ dirty: true, baseUpdatedAt: cloudNewer.upd
 assert.equal(app.decideHoldingsSync({ dirty: false, baseUpdatedAt: cloudNewer.updatedAt }, cloudNewer), 'uptodate');
 assert.equal(app.decideHoldingsSync({ dirty: true, baseUpdatedAt: '' }, null), 'upload');
 assert.equal(app.decideHoldingsSync({ dirty: false, baseUpdatedAt: '' }, null), 'none');
-assert.ok(indexHtml.includes('id="tokenForm"') && indexHtml.includes('id="ghToken"'));
-assert.ok(appJs.includes('GH_TOKEN_KEY') && appJs.includes('holdings.enc.json'));
+assert.ok(!indexHtml.includes('tokenForm') && !indexHtml.includes('ghToken')); // no token needed: Muse syncs everything
+assert.ok(!indexHtml.includes('holdingForm')); // read-only mirror, edit in space
 console.log('Holdings encrypted sync checks passed.');
+
+// Full sync payload: holdings + quotes + viewpoints in one encrypted file
+const syncPayload = { syncedAt: '2026-12-21T02:20:00Z', holdings: [{ symbol: 'TEST', shares: 2, cost: 50 }],
+  quotes: { TEST: { previousClose: 55, sessions: { regular: { price: 60, time: '2026-12-18T21:00:00Z', tradeDate: '2026-12-18', source: '空間同步收盤價' } } } },
+  viewpoints: [{ id: 'sync-1', date: '2026-12-18', text: '觀點', createdAt: '2026-12-18T00:00:00Z' }] };
+const encSync = await app.encryptJson(syncPayload, testKey);
+assert.ok(!JSON.stringify(encSync).includes('TEST'));
+const decSync = app.parseSyncPayload(await app.decryptJson(encSync, testKey));
+assert.equal(decSync.holdings[0].symbol, 'TEST');
+assert.equal(decSync.viewpoints[0].text, '觀點');
+assert.equal(app.calcHolding(decSync.holdings[0], decSync.quotes.TEST, 'overnight').picked.fallback, true);
+console.log('Full sync checks passed.');

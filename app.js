@@ -214,225 +214,58 @@ function calcHolding(holding, quote, wantedSession) {
   };
 }
 
+
+function parseSyncPayload(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('同步資料格式不正確');
+  return {
+    syncedAt: raw.syncedAt || '',
+    holdings: parseHoldings(raw),
+    quotes: raw.quotes && typeof raw.quotes === 'object' ? raw.quotes : {},
+    viewpoints: parseViewpoints(raw),
+  };
+}
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, decryptJson, encryptJson, decideHoldingsSync, parseHoldingsPayload, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
+  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, decryptJson, encryptJson, decideHoldingsSync, parseHoldingsPayload, parseSyncPayload, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let holdings = [];
-  let viewpoints = []; // local manual entries
-  let syncedViewpoints = [];
   let quoteCache = {};
-  let editingSymbol = null;
-  let holdingsMeta = { updatedAt: '', baseUpdatedAt: '', dirty: false };
-  let deviceId = '';
-  let pendingConflict = null; // {cloud, sha}
-  let syncingHoldings = false;
-  let uploadTimer = null;
-
+  let syncedViewpoints = [];
+  let syncedAt = '';
   const money = v => v == null || !Number.isFinite(v) ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const signedMoney = v => v == null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${money(v)}`;
   const pct = v => v == null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
   const cls = v => v == null || v === 0 ? 'flat' : v > 0 ? 'up' : 'down';
   const fmtTime = iso => iso ? new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)) : '—';
   const notice = msg => { $('notice').textContent = msg || ''; };
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const syncKey = () => (localStorage.getItem(VP_SYNC_KEY) || '').trim();
 
-  function loadLocal() {
+  function loadCache() {
     try { holdings = parseHoldings(JSON.parse(localStorage.getItem(HOLDINGS_KEY) || '[]')); } catch { holdings = []; }
     try { quoteCache = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || '{}') || {}; } catch { quoteCache = {}; }
-    try { viewpoints = parseViewpoints(JSON.parse(localStorage.getItem(VIEWPOINTS_KEY) || '[]')); } catch { viewpoints = []; }
-    deviceId = localStorage.getItem(DEVICE_ID_KEY) || '';
-    if (!deviceId) { deviceId = `dev-${Math.random().toString(36).slice(2, 10)}`; try { localStorage.setItem(DEVICE_ID_KEY, deviceId); } catch {} }
-    try {
-      const meta = JSON.parse(localStorage.getItem(HOLDINGS_META_KEY) || 'null');
-      if (meta) holdingsMeta = { updatedAt: meta.updatedAt || '', baseUpdatedAt: meta.baseUpdatedAt || '', dirty: !!meta.dirty };
-      // Holdings that predate sync count as unuploaded local changes, so a
-      // newer cloud copy prompts instead of silently overwriting them.
-      else if (holdings.length) holdingsMeta = { updatedAt: '', baseUpdatedAt: '', dirty: true };
-    } catch {}
+    syncedAt = localStorage.getItem(LAST_FETCH_KEY) || '';
     $('sessionSelect').value = localStorage.getItem(SESSION_KEY) || 'auto';
   }
-  function saveMeta() { try { localStorage.setItem(HOLDINGS_META_KEY, JSON.stringify(holdingsMeta)); } catch {} }
-  function saveHoldings(fromCloud = false) {
-    localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings));
-    if (!fromCloud) {
-      holdingsMeta = { ...holdingsMeta, updatedAt: new Date().toISOString(), dirty: true };
-      saveMeta();
-      scheduleHoldingsUpload();
-    }
-  }
-  function saveViewpoints() { try { localStorage.setItem(VIEWPOINTS_KEY, JSON.stringify(viewpoints)); } catch {} }
-  function saveCache() { try { localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(quoteCache)); } catch {} }
-  function quoteFor(symbol) { return quoteCache[symbol] || null; }
-
-  // --- Holdings encrypted sync (holdings.enc.json, ciphertext only) ---
-  const syncKey = () => (localStorage.getItem(VP_SYNC_KEY) || '').trim();
-  const ghToken = () => (localStorage.getItem(GH_TOKEN_KEY) || '').trim();
-  function setSyncState(msg) { const el = $('holdingsSyncState'); if (el) el.textContent = msg; }
-  function updateSyncUi() {
-    $('conflictActions').hidden = !pendingConflict;
-    if (!syncKey() && !ghToken()) setSyncState('庫存同步未啟用：目前是本機模式。輸入作手觀點的同步鑰匙與 GitHub 權杖後，庫存會加密同步到你的其他裝置。');
-    else if (!syncKey()) setSyncState('庫存同步未啟用：還缺同步鑰匙（在下面作手觀點區塊輸入），目前是本機模式。');
-    else if (!ghToken()) setSyncState('只能讀取雲端庫存（已輸入鑰匙）；要把這台的修改上傳，還缺 GitHub 權杖。');
-  }
-  async function fetchCloudHoldings() {
-    // Read path is the public raw ciphertext; decryption happens on-device.
-    const r = await fetch(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/holdings.enc.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (r.status === 404) return null;
-    if (!r.ok) throw new Error(`雲端庫存讀不到（${r.status}）`);
-    return parseHoldingsPayload(await decryptJson(await r.json(), syncKey()));
-  }
-  async function uploadHoldings(force = false) {
-    const token = ghToken();
-    if (!token || !syncKey()) { updateSyncUi(); return false; }
-    // Get current sha (and re-check for a newer cloud copy before writing).
-    const api = 'https://api.github.com/repos/ddrun27h/inventory-pl/contents/holdings.enc.json';
-    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-    let sha = null;
-    const cur = await fetch(`${api}?ref=main`, { headers, cache: 'no-store' });
-    if (cur.ok) {
-      const curJson = await cur.json();
-      sha = curJson.sha;
-      if (!force) {
-        const cloudText = new TextDecoder().decode(b64ToBytes((curJson.content || '').replace(/\n/g, '')));
-        const cloud = parseHoldingsPayload(await decryptJson(JSON.parse(cloudText), syncKey()));
-        if (decideHoldingsSync(holdingsMeta, cloud) === 'conflict') {
-          pendingConflict = { cloud, sha };
-          updateSyncUi();
-          setSyncState(`雲端庫存較新（${fmtTime(cloud.updatedAt)}，另一台裝置），這台也有未上傳的修改。請選要用哪一份，不會默默覆蓋。`);
-          return false;
-        }
-      }
-    } else if (cur.status !== 404) {
-      throw new Error(cur.status === 401 || cur.status === 403 ? '權杖無效或權限不足，請確認權杖只限 inventory-pl 且 Contents 可讀寫' : `GitHub 回應 ${cur.status}`);
-    }
-    const payload = { holdings, updatedAt: holdingsMeta.updatedAt || new Date().toISOString(), deviceId };
-    const enc = await encryptJson(payload, syncKey());
-    const body = { message: 'Update encrypted holdings', branch: 'main', content: bytesToB64(new TextEncoder().encode(JSON.stringify(enc, null, 2) + '\n')) };
-    if (sha) body.sha = sha;
-    const put = await fetch(api, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!put.ok) throw new Error(put.status === 401 || put.status === 403 ? '權杖無效或權限不足，請確認權杖只限 inventory-pl 且 Contents 可讀寫' : `上傳失敗（GitHub ${put.status}）`);
-    holdingsMeta = { updatedAt: payload.updatedAt, baseUpdatedAt: payload.updatedAt, dirty: false };
-    saveMeta();
-    pendingConflict = null;
-    updateSyncUi();
-    setSyncState(`庫存已加密同步（${fmtTime(payload.updatedAt)}）。其他裝置打開頁面會自動抓最新版。`);
-    return true;
-  }
-  function scheduleHoldingsUpload() {
-    if (!ghToken() || !syncKey()) { updateSyncUi(); return; }
-    clearTimeout(uploadTimer);
-    uploadTimer = setTimeout(() => { syncHoldings().catch(e => setSyncState(`庫存同步失敗：${e.message}。修改還在這台裝置，稍後按「立即同步」再試。`)); }, 1500);
-  }
-  async function syncHoldings() {
-    if (syncingHoldings) return;
-    updateSyncUi();
-    if (!syncKey()) return;
-    syncingHoldings = true;
-    try {
-      const cloud = await fetchCloudHoldings();
-      const decision = decideHoldingsSync(holdingsMeta, cloud);
-      if (decision === 'apply-cloud') {
-        holdings = cloud.holdings;
-        holdingsMeta = { updatedAt: cloud.updatedAt, baseUpdatedAt: cloud.updatedAt, dirty: false };
-        saveHoldings(true); saveMeta(); render();
-        setSyncState(`已採用雲端較新的庫存（${fmtTime(cloud.updatedAt)}）。`);
-        refresh();
-      } else if (decision === 'conflict') {
-        pendingConflict = { cloud, sha: null };
-        updateSyncUi();
-        setSyncState(`雲端庫存較新（${fmtTime(cloud.updatedAt)}，另一台裝置），這台也有未上傳的修改。請選要用哪一份，不會默默覆蓋。`);
-      } else if (decision === 'upload') {
-        if (ghToken()) await uploadHoldings();
-        else setSyncState('這台有未上傳的庫存修改；輸入 GitHub 權杖後才能上傳同步。');
-      } else if (cloud) {
-        setSyncState(`庫存已同步（${fmtTime(cloud.updatedAt)}）。`);
-      } else {
-        setSyncState(ghToken() ? '雲端還沒有庫存；在這台新增或修改持股後會自動加密上傳。' : '雲端還沒有庫存；輸入權杖後，這台的庫存會加密上傳。');
-      }
-    } catch (e) {
-      setSyncState(`庫存同步失敗：${e.message}。鑰匙不正確或網路問題時顯示本機庫存，不會覆蓋。`);
-    } finally { syncingHoldings = false; }
-  }
-
-  async function fetchInstant(symbol) {
-    const target = `https://api.robinhood.com/quotes/${encodeURIComponent(symbol.replace(/-/g, '.'))}/`;
-    const attempts = [
-      `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
-      `https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,
-    ];
-    let lastErr;
-    for (const url of attempts) {
-      try {
-        const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        let data = await r.json();
-        if (data && typeof data.contents === 'string') data = JSON.parse(data.contents);
-        const parsed = parseRobinhoodQuote(symbol, data);
-        if (!parsed) throw new Error('查不到這個代號的價格');
-        quoteCache[symbol] = mergeQuote(quoteCache[symbol] || null, parsed);
-        saveCache();
-        return parsed;
-      } catch (e) { lastErr = e; }
-    }
-    throw lastErr || new Error('即時補抓失敗');
-  }
-
-  // Only symbols the user typed on this device are ever fetched.
-  let fetching = false;
-  async function refresh() {
-    if (fetching) return;
-    if (!holdings.length) { notice('先新增持股，再抓價格。'); render(); return; }
-    if (!navigator.onLine) { notice('目前離線，顯示的是這台裝置上次的收盤價快取，不是新價。連上網路後再按「抓取價格」。'); render(); return; }
-    fetching = true;
-    const btn = $('refreshBtn');
-    btn.disabled = true; btn.textContent = '抓取中…'; btn.setAttribute('aria-busy', 'true');
-    notice(`抓取收盤價中…只抓你輸入的 ${holdings.length} 檔。`);
-    const failures = [];
-    const pending = [];
-    try {
-      await Promise.all(holdings.map(async h => {
-        try {
-          const parsed = await fetchInstant(h.symbol);
-          for (const p of parsed.pendingSessions || []) pending.push(`${h.symbol} ${SESSION_LABEL[p.session]}`);
-        } catch { failures.push(h.symbol); }
-      }));
-      const fetchedAt = new Date().toISOString();
-      try { localStorage.setItem(LAST_FETCH_KEY, fetchedAt); } catch {}
-      render();
-      const okCount = holdings.length - failures.length;
-      const parts = [`收盤價已更新，共 ${okCount} 檔。抓取時間 ${fmtTime(fetchedAt)}（台灣時間）。`];
-      if (pending.length) parts.push(`${pending.join('、')}尚未收盤，不採用最新成交，沿用上一盤收盤。`);
-      if (failures.length) parts.push(`${failures.join('、')}抓取失敗，沿用這台裝置上次的收盤價（沒有舊價的顯示尚無價格）。`);
-      notice(parts.join(''));
-    } finally {
-      fetching = false;
-      btn.disabled = false; btn.textContent = '抓取價格'; btn.removeAttribute('aria-busy');
-    }
-  }
-
   function render() {
     const wanted = $('sessionSelect').value;
     localStorage.setItem(SESSION_KEY, wanted);
     $('emptyState').hidden = holdings.length > 0;
-    const rows = holdings.map(h => calcHolding(h, quoteFor(h.symbol), wanted));
+    const rows = holdings.map(h => calcHolding(h, quoteCache[h.symbol] || null, wanted));
     const priced = rows.filter(r => r.picked);
     const sum = key => priced.reduce((a, r) => a + (r[key] || 0), 0);
     $('totalValue').textContent = priced.length ? money(sum('marketValue')) : '—';
     const unreal = priced.length ? sum('unrealized') : null;
     const day = priced.some(r => r.dayPnl != null) ? sum('dayPnl') : null;
-    $('totalUnrealized').textContent = signedMoney(unreal);
-    $('totalUnrealized').className = cls(unreal);
-    $('totalDay').textContent = signedMoney(day);
-    $('totalDay').className = cls(day);
-    $('priceState').textContent = holdings.length === 0 ? '尚無庫存' : priced.length === holdings.length ? '已更新' : `${priced.length}/${holdings.length} 檔有價格`;
-    const lastFetchAt = localStorage.getItem(LAST_FETCH_KEY);
-    $('priceMeta').textContent = lastFetchAt ? `上次抓取 ${fmtTime(lastFetchAt)}（台灣時間）· 只抓你輸入的代號` : '只抓你輸入的代號，價格存在這台裝置';
-
+    $('totalUnrealized').textContent = signedMoney(unreal); $('totalUnrealized').className = cls(unreal);
+    $('totalDay').textContent = signedMoney(day); $('totalDay').className = cls(day);
+    $('priceState').textContent = holdings.length === 0 ? '尚未同步' : priced.length === holdings.length ? '已同步' : `${priced.length}/${holdings.length} 檔有價格`;
+    $('priceMeta').textContent = syncedAt ? `同步時間 ${fmtTime(syncedAt)}（台灣時間）· 只抓收盤價` : '貼上鑰匙後自動同步';
     $('holdings').innerHTML = rows.map(r => {
       const h = r.holding;
-      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔收盤價（可能尚未收盤或無成交），收盤後按「抓取價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
+      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無收盤價</div></div></div><div class="session-line">這一盤還沒有收盤價，收盤後同步會帶過來。</div></article>`;
       const p = r.picked;
       const fallback = p.fallback ? `<span class="fallback">${SESSION_LABEL[p.requested]}尚未收盤或無成交，沿用${SESSION_LABEL[p.session]}收盤</span> · ` : '';
       return `<article class="holding">
@@ -444,86 +277,43 @@ if (typeof document !== 'undefined') {
           <div><span>今日損益</span><b class="${cls(r.dayPnl)}">${signedMoney(r.dayPnl)}</b></div>
           <div><span>前一正常盤收盤</span><b>${money(r.previousClose)}</b></div>
         </div>
-        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}收盤價 · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '本機快取'}</div>
-        <div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div>
+        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}收盤價 · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '空間同步'}</div>
       </article>`;
     }).join('');
-
-    document.querySelectorAll('[data-edit]').forEach(btn => btn.onclick = () => startEdit(btn.dataset.edit));
-    document.querySelectorAll('[data-delete]').forEach(btn => btn.onclick = () => {
-      if (!confirm(`刪除 ${btn.dataset.delete}？`)) return;
-      holdings = holdings.filter(h => h.symbol !== btn.dataset.delete);
-      saveHoldings(); render();
-    });
-  }
-
-  function startEdit(symbol) {
-    const h = holdings.find(x => x.symbol === symbol);
-    if (!h) return;
-    editingSymbol = symbol;
-    $('editorTitle').textContent = `編輯 ${symbol}`;
-    $('symbolInput').value = h.symbol; $('sharesInput').value = h.shares; $('costInput').value = h.cost;
-    $('saveBtn').textContent = '儲存'; $('cancelEditBtn').hidden = false;
-    $('symbolInput').focus();
-  }
-  function stopEdit() {
-    editingSymbol = null; $('editorTitle').textContent = '新增持股'; $('saveBtn').textContent = '新增';
-    $('cancelEditBtn').hidden = true; $('holdingForm').reset();
-  }
-
-  $('holdingForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    try {
-      const h = validateHolding({ symbol: $('symbolInput').value, shares: $('sharesInput').value, cost: $('costInput').value });
-      holdings = holdings.filter(x => x.symbol !== editingSymbol && x.symbol !== h.symbol);
-      holdings.push(h); holdings.sort((a, b) => a.symbol.localeCompare(b.symbol));
-      saveHoldings(); stopEdit(); render();
-      notice(`抓 ${h.symbol} 收盤價中…`);
-      try {
-        const parsed = await fetchInstant(h.symbol);
-        notice(parsed.pendingSessions?.length ? `${h.symbol} 進行中的盤別尚未收盤，不採用最新成交，沿用上一盤收盤（沒有就等收盤後再抓）。` : '');
-      } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按抓取價格再試。`); }
-      render();
-    } catch (err) { notice(err.message); }
-  });
-  $('cancelEditBtn').onclick = stopEdit;
-  $('sessionSelect').onchange = render;
-  $('refreshBtn').onclick = () => refresh();
-
-  const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function renderViewpoints() {
-    const merged = mergeViewpoints(syncedViewpoints, viewpoints);
-    $('vpList').innerHTML = merged.map((v, i) => `
+    $('vpList').innerHTML = syncedViewpoints.map((v, i) => `
       <article class="vp-item">
-        <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''} · ${v.source}</strong>
-        ${v.source === '本機' ? `<button type="button" data-vp-delete="${esc(v.id)}">刪除</button>` : ''}</div>
+        <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''}</strong></div>
         <details ${i === 0 ? 'open' : ''}><summary>全文</summary><pre class="vp-text">${esc(v.text)}</pre></details>
       </article>`).join('');
-    if (!merged.length && !$('vpKeyForm').hidden) $('vpSyncState').textContent = '輸入同步鑰匙後，作手觀點會自動同步到這裡；也可以用下面手動新增。';
-    document.querySelectorAll('[data-vp-delete]').forEach(btn => btn.onclick = () => {
-      if (!confirm('刪除這篇作手觀點？')) return;
-      viewpoints = viewpoints.filter(v => v.id !== btn.dataset.vpDelete);
-      saveViewpoints(); renderViewpoints(); notice('已刪除該篇作手觀點（只影響這台裝置）。');
-    });
   }
-  async function syncViewpoints() {
-    const key = (localStorage.getItem(VP_SYNC_KEY) || '').trim();
+
+  let syncing = false;
+  async function syncAll() {
+    const key = syncKey();
     $('vpKeyForm').hidden = !!key;
-    if (!key) { $('vpSyncState').textContent = '作手觀點尚未同步：輸入同步鑰匙後自動同步，鑰匙只存在這台裝置。'; renderViewpoints(); return; }
+    if (!key) { $('syncState').textContent = '貼上同步鑰匙一次，庫存、收盤價、作手觀點會自動同步，跟空間一樣。鑰匙只存在這台裝置。'; render(); return; }
+    if (syncing) return;
+    syncing = true;
+    const btn = $('refreshBtn'); btn.disabled = true; btn.textContent = '同步中…';
     try {
-      // Ciphertext is fetched from the repo directly, so Pages deploy list needs no change.
-      const r = await fetch(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/viewpoints.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+      const r = await fetch(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/sync.enc.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!r.ok) throw new Error(`同步檔讀不到（${r.status}）`);
-      syncedViewpoints = await decryptViewpoints(await r.json(), key);
-      $('vpSyncState').textContent = syncedViewpoints.length
-        ? `已自動同步 ${syncedViewpoints.length} 篇，最新 ${syncedViewpoints[0].date}。內容加密傳輸、只在這台裝置解開。`
-        : '已同步，目前沒有作手觀點。';
+      const data = parseSyncPayload(await decryptJson(await r.json(), key));
+      holdings = data.holdings; quoteCache = data.quotes; syncedViewpoints = data.viewpoints; syncedAt = data.syncedAt;
+      try {
+        localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings));
+        localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(quoteCache));
+        localStorage.setItem(LAST_FETCH_KEY, syncedAt);
+      } catch {}
+      $('syncState').textContent = `已同步（${fmtTime(syncedAt)}，台灣時間）：庫存 ${holdings.length} 檔、作手觀點 ${syncedViewpoints.length} 篇。改庫存請去空間改，這頁是只看的鏡像。`;
+      notice('');
     } catch (e) {
-      syncedViewpoints = [];
       $('vpKeyForm').hidden = false;
-      $('vpSyncState').textContent = '同步失敗：鑰匙可能不正確，或同步檔還沒部署。確認鑰匙後重新儲存；手動新增的本機篇不受影響。';
+      $('syncState').textContent = '同步失敗：鑰匙可能不正確，或網路問題。確認鑰匙後重新儲存；目前顯示的是這台上次同步的資料。';
+    } finally {
+      syncing = false; btn.disabled = false; btn.textContent = '重新同步';
+      render();
     }
-    renderViewpoints();
   }
   $('vpKeyForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -531,96 +321,30 @@ if (typeof document !== 'undefined') {
     if (!key) return;
     localStorage.setItem(VP_SYNC_KEY, key);
     $('vpKey').value = '';
-    syncViewpoints();
-    syncHoldings();
+    syncAll();
   });
-  $('vpDate').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
-  $('vpForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const text = $('vpText').value.trim();
-    if (!text) return;
-    viewpoints = parseViewpoints([...viewpoints, { id: `vp-${Date.now()}`, date: $('vpDate').value, text, createdAt: new Date().toISOString() }]);
-    saveViewpoints(); renderViewpoints();
-    $('vpText').value = '';
-    notice('作手觀點已新增，只存在這台裝置。');
-  });
-  $('tokenForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const token = $('ghToken').value.trim();
-    if (!token) return;
-    localStorage.setItem(GH_TOKEN_KEY, token);
-    $('ghToken').value = '';
-    notice('權杖已存，只存在這台裝置。');
-    syncHoldings();
-  });
-  $('syncNowBtn').onclick = () => syncHoldings();
-  $('removeTokenBtn').onclick = () => {
-    localStorage.removeItem(GH_TOKEN_KEY);
-    notice('權杖已移除，這台回到本機模式（鑰匙還在時仍可讀雲端）。');
-    updateSyncUi();
-  };
-  $('useCloudBtn').onclick = () => {
-    if (!pendingConflict) return;
-    holdings = pendingConflict.cloud.holdings;
-    holdingsMeta = { updatedAt: pendingConflict.cloud.updatedAt, baseUpdatedAt: pendingConflict.cloud.updatedAt, dirty: false };
-    pendingConflict = null;
-    saveHoldings(true); saveMeta(); render(); updateSyncUi();
-    setSyncState('已採用雲端庫存，這台未上傳的修改已捨棄。');
-    refresh();
-  };
-  $('useLocalBtn').onclick = async () => {
-    if (!pendingConflict) return;
-    holdingsMeta = { ...holdingsMeta, updatedAt: new Date().toISOString(), dirty: true };
-    saveMeta();
-    try { await uploadHoldings(true); } catch (e) { setSyncState(`上傳失敗：${e.message}`); }
-  };
-  $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'inventory-pl', version: 2, exportedAt: new Date().toISOString(), holdings, viewpoints }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-pl-backup.json'; a.click(); URL.revokeObjectURL(a.href);
-  };
-  $('importInput').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      holdings = parseHoldings(data);
-      if (Array.isArray(data?.viewpoints)) { viewpoints = parseViewpoints(data); saveViewpoints(); renderViewpoints(); }
-      saveHoldings(); stopEdit(); await refresh();
-      notice('備份已匯入，庫存與作手觀點只存在這台裝置。');
-    } catch (err) { notice(`匯入失敗：${err.message}`); }
-    e.target.value = '';
-  };
-
-  // --- PWA: service worker + offline label (no install button on page) ---
+  $('sessionSelect').onchange = render;
+  $('refreshBtn').onclick = () => syncAll();
   function updateOfflineBanner() { $('offlineBanner').hidden = navigator.onLine; }
   window.addEventListener('online', updateOfflineBanner);
   window.addEventListener('offline', updateOfflineBanner);
   if ('serviceWorker' in navigator) {
-    // updateViaCache none + explicit update() so a new deploy is picked up
-    // on the next open instead of serving a stale shell for up to a day.
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading) return;
-      reloading = true;
-      window.location.reload();
+      if (reloading) return; reloading = true; window.location.reload();
     });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
         .then(reg => {
           reg.update().catch(() => {});
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+            if (document.visibilityState === 'visible') { reg.update().catch(() => {}); syncAll(); }
           });
-        })
-        .catch(() => {});
+        }).catch(() => {});
     });
   }
   updateOfflineBanner();
-
-  loadLocal();
+  loadCache();
   render();
-  renderViewpoints();
-  updateSyncUi();
-  syncViewpoints();
-  syncHoldings();
-  refresh();
+  syncAll();
 }

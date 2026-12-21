@@ -12,15 +12,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="庫存損益">
-<link rel="stylesheet" href="style.css?v=20261221b">
+<link rel="stylesheet" href="style.css?v=20261221c">
 </head>
 <body>
 <header class="topbar">
   <div>
     <h1>庫存損益</h1>
-    <p class="sub">庫存存在你自己的瀏覽器；啟用同步後加密傳輸，雲端只有密文。</p>
+    <p class="sub">跟空間同步的鏡像：庫存、收盤價、作手觀點加密同步，貼鑰匙一次就好。</p>
   </div>
-  <button id="refreshBtn" type="button">抓取價格</button>
+  <button id="refreshBtn" type="button">重新同步</button>
 </header>
 
 <main>
@@ -41,72 +41,34 @@
         <option value="after">盤後</option>
       </select>
     </label>
-    <div class="toolbar-actions">
-      <button id="exportBtn" type="button">匯出備份</button>
-      <label class="file-btn">匯入備份<input id="importInput" type="file" accept="application/json,.json" hidden></label>
-    </div>
   </section>
 
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
-  <p id="offlineBanner" class="offline-banner" hidden>目前離線：顯示的是這台裝置上次抓到的收盤價快取，不是新價。連上網路後按「抓取價格」更新。</p>
+  <p id="offlineBanner" class="offline-banner" hidden>目前離線：顯示的是這台裝置上次同步的資料，不是最新。連上網路後按「重新同步」。</p>
 
 
   <section id="emptyState" class="empty" hidden>
-    <h2>還沒有庫存</h2>
-    <p>在下面新增第一檔：代號、股數、平均成本。每個人打開都是空的，輸入的庫存只存在這台裝置的瀏覽器裡，別人看不到，你也看不到別人的。清掉瀏覽器資料或換裝置前，先匯出備份。</p>
+    <h2>還沒同步</h2>
+    <p>在下面「同步」區塊貼上同步鑰匙一次，庫存、收盤價和作手觀點就會自動同步過來，跟空間一樣。改庫存請去空間改，這頁是只看的鏡像。</p>
   </section>
 
   <section id="holdings" class="holdings" aria-label="持股列表"></section>
 
-  <section class="editor" aria-label="新增或編輯持股">
-    <h2 id="editorTitle">新增持股</h2>
-    <form id="holdingForm">
-      <label>股票代號<input id="symbolInput" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="例如 AAPL"></label>
-      <label>股數<input id="sharesInput" required type="number" min="0" step="any" inputmode="decimal" placeholder="例如 10"></label>
-      <label>平均成本（美元）<input id="costInput" required type="number" min="0" step="any" inputmode="decimal" placeholder="例如 200"></label>
-      <div class="form-actions">
-        <button id="saveBtn" type="submit">新增</button>
-        <button id="cancelEditBtn" type="button" hidden>取消編輯</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="viewpoints" aria-label="庫存同步">
-    <h2>庫存同步</h2>
-    <p id="holdingsSyncState" class="vp-empty">庫存同步狀態讀取中…</p>
-    <div id="conflictActions" class="form-actions" hidden>
-      <button id="useCloudBtn" type="button">採用雲端庫存</button>
-      <button id="useLocalBtn" type="button">用這台的覆蓋雲端</button>
-    </div>
-    <form id="tokenForm" class="vp-form">
-      <label>GitHub 權杖<input id="ghToken" type="password" autocomplete="off" placeholder="貼上只限 inventory-pl 的權杖，只存在這台裝置"></label>
-      <div class="form-actions">
-        <button type="submit">儲存權杖並同步</button>
-        <button id="syncNowBtn" type="button">立即同步</button>
-        <button id="removeTokenBtn" type="button">移除權杖</button>
-      </div>
+  <section class="viewpoints" aria-label="同步">
+    <h2>同步</h2>
+    <p id="syncState" class="vp-empty">同步中…</p>
+    <form id="vpKeyForm" class="vp-form" hidden>
+      <label>同步鑰匙<input id="vpKey" type="password" autocomplete="off" placeholder="貼上鑰匙，只存在這台裝置"></label>
+      <div class="form-actions"><button type="submit">儲存鑰匙並同步</button></div>
     </form>
   </section>
 
   <section class="viewpoints" aria-label="作手觀點">
     <h2>作手觀點</h2>
-    <p id="vpSyncState" class="vp-empty">作手觀點自動同步中…</p>
-    <form id="vpKeyForm" class="vp-form" hidden>
-      <label>同步鑰匙<input id="vpKey" type="password" autocomplete="off" placeholder="貼上鑰匙，只存在這台裝置"></label>
-      <div class="form-actions"><button type="submit">儲存鑰匙並同步</button></div>
-    </form>
     <div id="vpList" class="vp-list"></div>
-    <details class="vp-manual">
-      <summary>手動新增（備援）</summary>
-      <form id="vpForm" class="vp-form">
-        <label>日期<input id="vpDate" type="date" required></label>
-        <label>內容<textarea id="vpText" required rows="8" placeholder="把作手觀點全文貼在這裡，只存在這台裝置"></textarea></label>
-        <div class="form-actions"><button type="submit">新增作手觀點</button></div>
-      </form>
-    </details>
   </section>
 
 </main>
-<script src="app.js?v=20261221b"></script>
+<script src="app.js?v=20261221c"></script>
 </body>
 </html>
