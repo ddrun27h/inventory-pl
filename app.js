@@ -6,6 +6,9 @@ const SESSION_KEY = 'inventory-pl.session.v1';
 const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
 const VIEWPOINTS_KEY = 'inventory-pl.viewpoints.v1'; // local only, never uploaded
 const VP_SYNC_KEY = 'inventory-pl.viewpointKey.v1'; // sync key, local only
+const GH_TOKEN_KEY = 'inventory-pl.githubToken.v1'; // fine-grained token, local only, never uploaded
+const DEVICE_ID_KEY = 'inventory-pl.deviceId.v1';
+const HOLDINGS_META_KEY = 'inventory-pl.holdingsMeta.v1'; // {updatedAt, baseUpdatedAt, dirty}
 const SESSION_LABEL = { overnight: '夜盤', pre: '盤前', regular: '正常盤', after: '盤後' };
 const SESSION_ORDER = ['overnight', 'pre', 'regular', 'after'];
 
@@ -31,18 +34,48 @@ function parseViewpoints(raw) {
     .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)); // newest first
 }
 
-// Decrypt viewpoints.enc.json (AES-GCM, PBKDF2-SHA256). The public file is
-// ciphertext only; the key lives solely in this device's localStorage.
-async function decryptViewpoints(enc, keyText) {
+// AES-GCM + PBKDF2-SHA256 envelope shared by viewpoints.enc.json and
+// holdings.enc.json. Public files are ciphertext only; the key and the
+// GitHub token live solely in this device's localStorage.
+const b64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const bytesToB64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+async function deriveSyncKey(keyText, salt, iterations, usages) {
   const subtle = globalThis.crypto?.subtle;
-  if (!subtle) throw new Error('這個瀏覽器不支援解密');
-  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  if (!subtle) throw new Error('這個瀏覽器不支援加解密');
   const material = await subtle.importKey('raw', new TextEncoder().encode(keyText.trim()), 'PBKDF2', false, ['deriveKey']);
-  const derived = await subtle.deriveKey(
-    { name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iterations || 310000, hash: 'SHA-256' },
-    material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, derived, b64(enc.data));
-  return parseViewpoints(JSON.parse(new TextDecoder().decode(plain)));
+  return subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: iterations || 310000, hash: 'SHA-256' },
+    material, { name: 'AES-GCM', length: 256 }, false, usages);
+}
+async function decryptJson(enc, keyText) {
+  const derived = await deriveSyncKey(keyText, b64ToBytes(enc.salt), enc.iterations, ['decrypt']);
+  const plain = await globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, derived, b64ToBytes(enc.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function encryptJson(obj, keyText) {
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const iterations = 310000;
+  const derived = await deriveSyncKey(keyText, salt, iterations, ['encrypt']);
+  const ct = await globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, derived, new TextEncoder().encode(JSON.stringify(obj)));
+  return { v: 1, alg: 'AES-GCM', kdf: 'PBKDF2-SHA256', iterations, salt: bytesToB64(salt), iv: bytesToB64(iv), updatedAt: new Date().toISOString(), data: bytesToB64(ct) };
+}
+async function decryptViewpoints(enc, keyText) {
+  return parseViewpoints(await decryptJson(enc, keyText));
+}
+// Holdings sync decision. local: {dirty, baseUpdatedAt} where baseUpdatedAt is
+// the cloud version this device last applied or uploaded. cloud: payload or null.
+function decideHoldingsSync(local, cloud) {
+  if (!cloud) return local.dirty ? 'upload' : 'none';
+  const cloudAt = cloud.updatedAt || '';
+  const baseAt = local.baseUpdatedAt || '';
+  if (cloudAt > baseAt) return local.dirty ? 'conflict' : 'apply-cloud';
+  if (local.dirty) return 'upload';
+  return 'uptodate';
+}
+function parseHoldingsPayload(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('雲端庫存格式不正確');
+  return { holdings: parseHoldings(raw), updatedAt: raw.updatedAt || '', deviceId: raw.deviceId || '' };
 }
 // Merge synced + local manual viewpoints, newest first, deduped by text.
 function mergeViewpoints(synced, local) {
@@ -182,7 +215,7 @@ function calcHolding(holding, quote, wantedSession) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
+  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, decryptJson, encryptJson, decideHoldingsSync, parseHoldingsPayload, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
@@ -192,6 +225,11 @@ if (typeof document !== 'undefined') {
   let syncedViewpoints = [];
   let quoteCache = {};
   let editingSymbol = null;
+  let holdingsMeta = { updatedAt: '', baseUpdatedAt: '', dirty: false };
+  let deviceId = '';
+  let pendingConflict = null; // {cloud, sha}
+  let syncingHoldings = false;
+  let uploadTimer = null;
 
   const money = v => v == null || !Number.isFinite(v) ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const signedMoney = v => v == null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${money(v)}`;
@@ -204,12 +242,119 @@ if (typeof document !== 'undefined') {
     try { holdings = parseHoldings(JSON.parse(localStorage.getItem(HOLDINGS_KEY) || '[]')); } catch { holdings = []; }
     try { quoteCache = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || '{}') || {}; } catch { quoteCache = {}; }
     try { viewpoints = parseViewpoints(JSON.parse(localStorage.getItem(VIEWPOINTS_KEY) || '[]')); } catch { viewpoints = []; }
+    deviceId = localStorage.getItem(DEVICE_ID_KEY) || '';
+    if (!deviceId) { deviceId = `dev-${Math.random().toString(36).slice(2, 10)}`; try { localStorage.setItem(DEVICE_ID_KEY, deviceId); } catch {} }
+    try {
+      const meta = JSON.parse(localStorage.getItem(HOLDINGS_META_KEY) || 'null');
+      if (meta) holdingsMeta = { updatedAt: meta.updatedAt || '', baseUpdatedAt: meta.baseUpdatedAt || '', dirty: !!meta.dirty };
+      // Holdings that predate sync count as unuploaded local changes, so a
+      // newer cloud copy prompts instead of silently overwriting them.
+      else if (holdings.length) holdingsMeta = { updatedAt: '', baseUpdatedAt: '', dirty: true };
+    } catch {}
     $('sessionSelect').value = localStorage.getItem(SESSION_KEY) || 'auto';
   }
-  function saveHoldings() { localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings)); }
+  function saveMeta() { try { localStorage.setItem(HOLDINGS_META_KEY, JSON.stringify(holdingsMeta)); } catch {} }
+  function saveHoldings(fromCloud = false) {
+    localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings));
+    if (!fromCloud) {
+      holdingsMeta = { ...holdingsMeta, updatedAt: new Date().toISOString(), dirty: true };
+      saveMeta();
+      scheduleHoldingsUpload();
+    }
+  }
   function saveViewpoints() { try { localStorage.setItem(VIEWPOINTS_KEY, JSON.stringify(viewpoints)); } catch {} }
   function saveCache() { try { localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(quoteCache)); } catch {} }
   function quoteFor(symbol) { return quoteCache[symbol] || null; }
+
+  // --- Holdings encrypted sync (holdings.enc.json, ciphertext only) ---
+  const syncKey = () => (localStorage.getItem(VP_SYNC_KEY) || '').trim();
+  const ghToken = () => (localStorage.getItem(GH_TOKEN_KEY) || '').trim();
+  function setSyncState(msg) { const el = $('holdingsSyncState'); if (el) el.textContent = msg; }
+  function updateSyncUi() {
+    $('conflictActions').hidden = !pendingConflict;
+    if (!syncKey() && !ghToken()) setSyncState('庫存同步未啟用：目前是本機模式。輸入作手觀點的同步鑰匙與 GitHub 權杖後，庫存會加密同步到你的其他裝置。');
+    else if (!syncKey()) setSyncState('庫存同步未啟用：還缺同步鑰匙（在下面作手觀點區塊輸入），目前是本機模式。');
+    else if (!ghToken()) setSyncState('只能讀取雲端庫存（已輸入鑰匙）；要把這台的修改上傳，還缺 GitHub 權杖。');
+  }
+  async function fetchCloudHoldings() {
+    // Read path is the public raw ciphertext; decryption happens on-device.
+    const r = await fetch(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/holdings.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`雲端庫存讀不到（${r.status}）`);
+    return parseHoldingsPayload(await decryptJson(await r.json(), syncKey()));
+  }
+  async function uploadHoldings(force = false) {
+    const token = ghToken();
+    if (!token || !syncKey()) { updateSyncUi(); return false; }
+    // Get current sha (and re-check for a newer cloud copy before writing).
+    const api = 'https://api.github.com/repos/ddrun27h/inventory-pl/contents/holdings.enc.json';
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    let sha = null;
+    const cur = await fetch(`${api}?ref=main`, { headers, cache: 'no-store' });
+    if (cur.ok) {
+      const curJson = await cur.json();
+      sha = curJson.sha;
+      if (!force) {
+        const cloudText = new TextDecoder().decode(b64ToBytes((curJson.content || '').replace(/\n/g, '')));
+        const cloud = parseHoldingsPayload(await decryptJson(JSON.parse(cloudText), syncKey()));
+        if (decideHoldingsSync(holdingsMeta, cloud) === 'conflict') {
+          pendingConflict = { cloud, sha };
+          updateSyncUi();
+          setSyncState(`雲端庫存較新（${fmtTime(cloud.updatedAt)}，另一台裝置），這台也有未上傳的修改。請選要用哪一份，不會默默覆蓋。`);
+          return false;
+        }
+      }
+    } else if (cur.status !== 404) {
+      throw new Error(cur.status === 401 || cur.status === 403 ? '權杖無效或權限不足，請確認權杖只限 inventory-pl 且 Contents 可讀寫' : `GitHub 回應 ${cur.status}`);
+    }
+    const payload = { holdings, updatedAt: holdingsMeta.updatedAt || new Date().toISOString(), deviceId };
+    const enc = await encryptJson(payload, syncKey());
+    const body = { message: 'Update encrypted holdings', branch: 'main', content: bytesToB64(new TextEncoder().encode(JSON.stringify(enc, null, 2) + '\n')) };
+    if (sha) body.sha = sha;
+    const put = await fetch(api, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!put.ok) throw new Error(put.status === 401 || put.status === 403 ? '權杖無效或權限不足，請確認權杖只限 inventory-pl 且 Contents 可讀寫' : `上傳失敗（GitHub ${put.status}）`);
+    holdingsMeta = { updatedAt: payload.updatedAt, baseUpdatedAt: payload.updatedAt, dirty: false };
+    saveMeta();
+    pendingConflict = null;
+    updateSyncUi();
+    setSyncState(`庫存已加密同步（${fmtTime(payload.updatedAt)}）。其他裝置打開頁面會自動抓最新版。`);
+    return true;
+  }
+  function scheduleHoldingsUpload() {
+    if (!ghToken() || !syncKey()) { updateSyncUi(); return; }
+    clearTimeout(uploadTimer);
+    uploadTimer = setTimeout(() => { syncHoldings().catch(e => setSyncState(`庫存同步失敗：${e.message}。修改還在這台裝置，稍後按「立即同步」再試。`)); }, 1500);
+  }
+  async function syncHoldings() {
+    if (syncingHoldings) return;
+    updateSyncUi();
+    if (!syncKey()) return;
+    syncingHoldings = true;
+    try {
+      const cloud = await fetchCloudHoldings();
+      const decision = decideHoldingsSync(holdingsMeta, cloud);
+      if (decision === 'apply-cloud') {
+        holdings = cloud.holdings;
+        holdingsMeta = { updatedAt: cloud.updatedAt, baseUpdatedAt: cloud.updatedAt, dirty: false };
+        saveHoldings(true); saveMeta(); render();
+        setSyncState(`已採用雲端較新的庫存（${fmtTime(cloud.updatedAt)}）。`);
+        refresh();
+      } else if (decision === 'conflict') {
+        pendingConflict = { cloud, sha: null };
+        updateSyncUi();
+        setSyncState(`雲端庫存較新（${fmtTime(cloud.updatedAt)}，另一台裝置），這台也有未上傳的修改。請選要用哪一份，不會默默覆蓋。`);
+      } else if (decision === 'upload') {
+        if (ghToken()) await uploadHoldings();
+        else setSyncState('這台有未上傳的庫存修改；輸入 GitHub 權杖後才能上傳同步。');
+      } else if (cloud) {
+        setSyncState(`庫存已同步（${fmtTime(cloud.updatedAt)}）。`);
+      } else {
+        setSyncState(ghToken() ? '雲端還沒有庫存；在這台新增或修改持股後會自動加密上傳。' : '雲端還沒有庫存；輸入權杖後，這台的庫存會加密上傳。');
+      }
+    } catch (e) {
+      setSyncState(`庫存同步失敗：${e.message}。鑰匙不正確或網路問題時顯示本機庫存，不會覆蓋。`);
+    } finally { syncingHoldings = false; }
+  }
 
   async function fetchInstant(symbol) {
     const target = `https://api.robinhood.com/quotes/${encodeURIComponent(symbol.replace(/-/g, '.'))}/`;
@@ -387,6 +532,7 @@ if (typeof document !== 'undefined') {
     localStorage.setItem(VP_SYNC_KEY, key);
     $('vpKey').value = '';
     syncViewpoints();
+    syncHoldings();
   });
   $('vpDate').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
   $('vpForm').addEventListener('submit', e => {
@@ -398,6 +544,36 @@ if (typeof document !== 'undefined') {
     $('vpText').value = '';
     notice('作手觀點已新增，只存在這台裝置。');
   });
+  $('tokenForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const token = $('ghToken').value.trim();
+    if (!token) return;
+    localStorage.setItem(GH_TOKEN_KEY, token);
+    $('ghToken').value = '';
+    notice('權杖已存，只存在這台裝置。');
+    syncHoldings();
+  });
+  $('syncNowBtn').onclick = () => syncHoldings();
+  $('removeTokenBtn').onclick = () => {
+    localStorage.removeItem(GH_TOKEN_KEY);
+    notice('權杖已移除，這台回到本機模式（鑰匙還在時仍可讀雲端）。');
+    updateSyncUi();
+  };
+  $('useCloudBtn').onclick = () => {
+    if (!pendingConflict) return;
+    holdings = pendingConflict.cloud.holdings;
+    holdingsMeta = { updatedAt: pendingConflict.cloud.updatedAt, baseUpdatedAt: pendingConflict.cloud.updatedAt, dirty: false };
+    pendingConflict = null;
+    saveHoldings(true); saveMeta(); render(); updateSyncUi();
+    setSyncState('已採用雲端庫存，這台未上傳的修改已捨棄。');
+    refresh();
+  };
+  $('useLocalBtn').onclick = async () => {
+    if (!pendingConflict) return;
+    holdingsMeta = { ...holdingsMeta, updatedAt: new Date().toISOString(), dirty: true };
+    saveMeta();
+    try { await uploadHoldings(true); } catch (e) { setSyncState(`上傳失敗：${e.message}`); }
+  };
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'inventory-pl', version: 2, exportedAt: new Date().toISOString(), holdings, viewpoints }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-pl-backup.json'; a.click(); URL.revokeObjectURL(a.href);
@@ -428,6 +604,8 @@ if (typeof document !== 'undefined') {
   loadLocal();
   render();
   renderViewpoints();
+  updateSyncUi();
   syncViewpoints();
+  syncHoldings();
   refresh();
 }

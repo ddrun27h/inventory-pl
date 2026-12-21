@@ -154,3 +154,22 @@ assert.equal(merged[0].source, '同步');
 assert.equal(merged[1].source, '本機');
 assert.ok(indexHtml.includes('id="vpKeyForm"'));
 console.log('Encrypted viewpoint sync checks passed.');
+
+// Holdings encrypted sync: round trip, wrong key, conflict decisions
+const holdingsPayload = { holdings: [{ symbol: 'AAPL', shares: 3, cost: 200 }], updatedAt: '2026-12-21T02:00:00Z', deviceId: 'dev-test' };
+const encHoldings = await app.encryptJson(holdingsPayload, testKey);
+assert.ok(!JSON.stringify(encHoldings).includes('AAPL')); // ciphertext only
+const decHoldings = app.parseHoldingsPayload(await app.decryptJson(encHoldings, testKey));
+assert.deepEqual(decHoldings.holdings, holdingsPayload.holdings);
+assert.equal(decHoldings.updatedAt, holdingsPayload.updatedAt);
+await assert.rejects(() => app.decryptJson(encHoldings, 'wrong-key-0123456789-abcdefghijklmnopqrst'));
+const cloudNewer = { holdings: [], updatedAt: '2026-12-21T03:00:00Z', deviceId: 'dev-other' };
+assert.equal(app.decideHoldingsSync({ dirty: false, baseUpdatedAt: '2026-12-21T02:00:00Z' }, cloudNewer), 'apply-cloud');
+assert.equal(app.decideHoldingsSync({ dirty: true, baseUpdatedAt: '2026-12-21T02:00:00Z' }, cloudNewer), 'conflict'); // never silent overwrite
+assert.equal(app.decideHoldingsSync({ dirty: true, baseUpdatedAt: cloudNewer.updatedAt }, cloudNewer), 'upload');
+assert.equal(app.decideHoldingsSync({ dirty: false, baseUpdatedAt: cloudNewer.updatedAt }, cloudNewer), 'uptodate');
+assert.equal(app.decideHoldingsSync({ dirty: true, baseUpdatedAt: '' }, null), 'upload');
+assert.equal(app.decideHoldingsSync({ dirty: false, baseUpdatedAt: '' }, null), 'none');
+assert.ok(indexHtml.includes('id="tokenForm"') && indexHtml.includes('id="ghToken"'));
+assert.ok(appJs.includes('GH_TOKEN_KEY') && appJs.includes('holdings.enc.json'));
+console.log('Holdings encrypted sync checks passed.');

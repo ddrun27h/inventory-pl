@@ -18,7 +18,7 @@
 <header class="topbar">
   <div>
     <h1>庫存損益</h1>
-    <p class="sub">庫存只存在你自己的瀏覽器，不上傳。</p>
+    <p class="sub">庫存存在你自己的瀏覽器；啟用同步後加密傳輸，雲端只有密文。</p>
   </div>
   <button id="refreshBtn" type="button">抓取價格</button>
 </header>
@@ -67,6 +67,23 @@
       <div class="form-actions">
         <button id="saveBtn" type="submit">新增</button>
         <button id="cancelEditBtn" type="button" hidden>取消編輯</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="viewpoints" aria-label="庫存同步">
+    <h2>庫存同步</h2>
+    <p id="holdingsSyncState" class="vp-empty">庫存同步狀態讀取中…</p>
+    <div id="conflictActions" class="form-actions" hidden>
+      <button id="useCloudBtn" type="button">採用雲端庫存</button>
+      <button id="useLocalBtn" type="button">用這台的覆蓋雲端</button>
+    </div>
+    <form id="tokenForm" class="vp-form">
+      <label>GitHub 權杖<input id="ghToken" type="password" autocomplete="off" placeholder="貼上只限 inventory-pl 的權杖，只存在這台裝置"></label>
+      <div class="form-actions">
+        <button type="submit">儲存權杖並同步</button>
+        <button id="syncNowBtn" type="button">立即同步</button>
+        <button id="removeTokenBtn" type="button">移除權杖</button>
       </div>
     </form>
   </section>
