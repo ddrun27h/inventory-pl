@@ -12,18 +12,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="庫存損益">
-<link rel="stylesheet" href="style.css?v=20261221d">
+<link rel="stylesheet" href="style.css?v=20261221e">
 </head>
 <body>
 <header class="topbar">
   <div>
     <h1>庫存損益</h1>
-    <p class="sub">跟空間同步的鏡像：庫存、收盤價、作手觀點加密同步，貼鑰匙一次就好。</p>
+    <p class="sub">跟空間同步的鏡像：庫存、收盤價、作手觀點加密同步。</p>
   </div>
   <button id="refreshBtn" type="button">重新同步</button>
 </header>
 
+<nav class="tabs" aria-label="切換">
+  <button id="tabHoldings" type="button" class="tab active">庫存</button>
+  <button id="tabViewpoints" type="button" class="tab">作手觀點</button>
+</nav>
 <main>
+<div id="panelHoldings">
   <section class="summary" aria-label="總覽">
     <div class="stat"><span>總市值</span><strong id="totalValue">—</strong></div>
     <div class="stat"><span>總未實現損益</span><strong id="totalUnrealized">—</strong></div>
@@ -49,26 +54,22 @@
 
   <section id="emptyState" class="empty" hidden>
     <h2>還沒同步</h2>
-    <p>在下面「同步」區塊貼上同步鑰匙一次，庫存、收盤價和作手觀點就會自動同步過來，跟空間一樣。改庫存請去空間改，這頁是只看的鏡像。</p>
+    <p>請用專屬連結開啟一次，庫存、收盤價和作手觀點就會自動同步過來，跟空間一樣。改庫存請去空間改，這頁是只看的鏡像。</p>
   </section>
 
   <section id="holdings" class="holdings" aria-label="持股列表"></section>
 
-  <section class="viewpoints" aria-label="同步">
-    <h2>同步</h2>
-    <p id="syncState" class="vp-empty">同步中…</p>
-    <form id="vpKeyForm" class="vp-form" hidden>
-      <label>同步鑰匙<input id="vpKey" type="password" autocomplete="off" placeholder="貼上鑰匙，只存在這台裝置"></label>
-      <div class="form-actions"><button type="submit">儲存鑰匙並同步</button></div>
-    </form>
-  </section>
-
+  <p id="syncState" class="vp-empty sync-state">同步中…</p>
+</div>
+<div id="panelViewpoints" hidden>
   <section class="viewpoints" aria-label="作手觀點">
     <h2>作手觀點</h2>
     <div id="vpList" class="vp-list"></div>
   </section>
+</div>
+<dialog id="chartDialog" class="chart-dialog"><div id="chartDialogBody"></div><form method="dialog"><button type="submit">關閉</button></form></dialog>
 
 </main>
-<script src="app.js?v=20261221d"></script>
+<script src="app.js?v=20261221e"></script>
 </body>
 </html>

@@ -55,3 +55,22 @@ footer{margin-top:18px}
 .vp-form label{display:grid;gap:6px}
 .vp-form input,.vp-form textarea{width:100%;box-sizing:border-box;min-height:44px}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+
+.tabs{display:flex;gap:8px;padding:6px clamp(14px,3vw,36px) 0}
+.tab{flex:1;min-height:52px;font-size:17px;font-weight:700;border-radius:12px}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(prefers-color-scheme:dark){.tab.active{color:#0b1220}}
+.sync-state{margin:10px 2px}
+.chart-fig{margin:10px 0}
+.chart-fig figcaption{color:var(--muted);font-size:14px;margin-bottom:6px}
+.chart-btn{display:block;width:100%;padding:6px;min-height:44px}
+.chart-svg{width:100%;height:auto;display:block}
+.price-line{fill:none;stroke:var(--accent);stroke-width:2}
+.vol-bar{fill:var(--muted);opacity:.35}
+.line-support{stroke:var(--down);stroke-dasharray:5 4}
+.line-resistance{stroke:var(--up);stroke-dasharray:5 4}
+.line-cost{stroke:var(--warn);stroke-dasharray:2 3}
+.chart-label{fill:var(--muted);font-size:11px}
+.chart-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(94vw,760px);padding:16px}
+.chart-dialog::backdrop{background:rgba(0,0,0,.55)}
+.chart-dialog button{min-height:44px;width:100%;margin-top:10px}

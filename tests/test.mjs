@@ -152,7 +152,8 @@ const merged = app.mergeViewpoints(decrypted, [
 assert.equal(merged.length, 2); // duplicate manual copy dropped
 assert.equal(merged[0].source, '同步');
 assert.equal(merged[1].source, '本機');
-assert.ok(indexHtml.includes('id="vpKeyForm"'));
+assert.ok(!indexHtml.includes('vpKeyForm') && !indexHtml.includes('同步鑰匙')); // no key field: personal link only
+assert.ok(indexHtml.includes('id="tabViewpoints"') && indexHtml.includes('作手觀點'));
 console.log('Encrypted viewpoint sync checks passed.');
 
 // Holdings encrypted sync: round trip, wrong key, conflict decisions
@@ -177,12 +178,14 @@ console.log('Holdings encrypted sync checks passed.');
 // Full sync payload: holdings + quotes + viewpoints in one encrypted file
 const syncPayload = { syncedAt: '2026-12-21T02:20:00Z', holdings: [{ symbol: 'TEST', shares: 2, cost: 50 }],
   quotes: { TEST: { previousClose: 55, sessions: { regular: { price: 60, time: '2026-12-18T21:00:00Z', tradeDate: '2026-12-18', source: '空間同步收盤價' } } } },
-  viewpoints: [{ id: 'sync-1', date: '2026-12-18', text: '觀點', createdAt: '2026-12-18T00:00:00Z' }] };
+  viewpoints: [{ id: 'sync-1', date: '2026-12-18', text: '觀點', createdAt: '2026-12-18T00:00:00Z', charts: [{ ticker: 'TEST', avgCost: 50, support: 55, resistance: 65, series: [{ date: '2026-12-17', close: 58, volume: 100 }, { date: '2026-12-18', close: 60, volume: 200 }] }] }] };
 const encSync = await app.encryptJson(syncPayload, testKey);
 assert.ok(!JSON.stringify(encSync).includes('TEST'));
 const decSync = app.parseSyncPayload(await app.decryptJson(encSync, testKey));
 assert.equal(decSync.holdings[0].symbol, 'TEST');
 assert.equal(decSync.viewpoints[0].text, '觀點');
+assert.equal(decSync.viewpoints[0].charts[0].series.length, 2);
+assert.equal(decSync.viewpoints[0].charts[0].support, 55);
 assert.equal(app.calcHolding(decSync.holdings[0], decSync.quotes.TEST, 'overnight').picked.fallback, true);
 console.log('Full sync checks passed.');
 

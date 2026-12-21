@@ -30,7 +30,10 @@ function parseViewpoints(raw) {
   return arr.filter(v => v && typeof v.text === 'string' && v.text.trim())
     .map(v => ({ id: String(v.id || `${v.date || ''}-${Math.random().toString(36).slice(2, 8)}`),
       date: /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') ? v.date : '',
-      text: v.text.trim(), createdAt: v.createdAt || '' }))
+      text: v.text.trim(), createdAt: v.createdAt || '',
+      charts: Array.isArray(v.charts) ? v.charts.filter(c => c && c.ticker && Array.isArray(c.series) && c.series.length)
+        .map(c => ({ ticker: String(c.ticker), avgCost: c.avgCost ?? null, support: c.support ?? null, resistance: c.resistance ?? null,
+          series: c.series.filter(p => p && Number.isFinite(p.close)).map(p => ({ date: p.date || '', close: p.close, volume: p.volume || 0 })) })) : [] }))
     .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)); // newest first
 }
 
@@ -249,6 +252,23 @@ if (typeof document !== 'undefined') {
     syncedAt = localStorage.getItem(LAST_FETCH_KEY) || '';
     $('sessionSelect').value = localStorage.getItem(SESSION_KEY) || 'auto';
   }
+
+  function chartSvg(c, big) {
+    const pts = c.series; if (!pts.length) return '';
+    const W = big ? 720 : 360, H = big ? 320 : 150, pad = 8, volH = H * 0.22;
+    const closes = pts.map(p => p.close);
+    let lo = Math.min(...closes), hi = Math.max(...closes);
+    for (const v of [c.avgCost, c.support, c.resistance]) if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    if (hi === lo) { hi += 1; lo -= 1; }
+    const x = i => pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1);
+    const y = v => pad + (hi - v) * (H - volH - 2 * pad) / (hi - lo);
+    const vmax = Math.max(1, ...pts.map(p => p.volume || 0));
+    const bw = Math.max(2, (W - 2 * pad) / pts.length * 0.6);
+    const bars = pts.map((p, i) => `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${(H - (p.volume||0)/vmax*volH).toFixed(1)}" width="${bw.toFixed(1)}" height="${((p.volume||0)/vmax*volH).toFixed(1)}" class="vol-bar"/>`).join('');
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.close).toFixed(1)}`).join(' ');
+    const hline = (v, clsName, label) => Number.isFinite(v) ? `<line x1="${pad}" x2="${W-pad}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="${clsName}"/><text x="${W-pad}" y="${(y(v)-3).toFixed(1)}" text-anchor="end" class="chart-label">${label} ${v}</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="${esc(c.ticker)} 走勢圖">${bars}${hline(c.resistance,'line-resistance','壓力')}${hline(c.support,'line-support','支撐')}${hline(c.avgCost,'line-cost','成本')}<path d="${line}" class="price-line"/><text x="${pad}" y="${H-2}" class="chart-label">${esc(pts[0].date)}</text><text x="${W-pad}" y="${H-2}" text-anchor="end" class="chart-label">${esc(pts[pts.length-1].date)} 收 ${pts[pts.length-1].close}</text></svg>`;
+  }
   function render() {
     const wanted = $('sessionSelect').value;
     localStorage.setItem(SESSION_KEY, wanted);
@@ -262,7 +282,7 @@ if (typeof document !== 'undefined') {
     $('totalUnrealized').textContent = signedMoney(unreal); $('totalUnrealized').className = cls(unreal);
     $('totalDay').textContent = signedMoney(day); $('totalDay').className = cls(day);
     $('priceState').textContent = holdings.length === 0 ? '尚未同步' : priced.length === holdings.length ? '已同步' : `${priced.length}/${holdings.length} 檔有價格`;
-    $('priceMeta').textContent = syncedAt ? `同步時間 ${fmtTime(syncedAt)}（台灣時間）· 只抓收盤價` : '貼上鑰匙後自動同步';
+    $('priceMeta').textContent = syncedAt ? `同步時間 ${fmtTime(syncedAt)}（台灣時間）· 只抓收盤價` : '用專屬連結開啟後自動同步';
     $('holdings').innerHTML = rows.map(r => {
       const h = r.holding;
       if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無收盤價</div></div></div><div class="session-line">這一盤還沒有收盤價，收盤後同步會帶過來。</div></article>`;
@@ -283,6 +303,7 @@ if (typeof document !== 'undefined') {
     $('vpList').innerHTML = syncedViewpoints.map((v, i) => `
       <article class="vp-item">
         <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''}</strong></div>
+        ${(v.charts || []).map((c, ci) => `<figure class="chart-fig"><figcaption>${esc(c.ticker)} 近 ${c.series.length} 日收盤與量（點圖放大）</figcaption><button type="button" class="chart-btn" data-vp="${i}" data-chart="${ci}" aria-label="放大 ${esc(c.ticker)} 圖表">${chartSvg(c, false)}</button></figure>`).join('')}
         <details ${i === 0 ? 'open' : ''}><summary>全文</summary><pre class="vp-text">${esc(v.text)}</pre></details>
       </article>`).join('');
   }
@@ -290,8 +311,7 @@ if (typeof document !== 'undefined') {
   let syncing = false;
   async function syncAll() {
     const key = syncKey();
-    $('vpKeyForm').hidden = !!key;
-    if (!key) { $('syncState').textContent = '貼上同步鑰匙一次，庫存、收盤價、作手觀點會自動同步，跟空間一樣。鑰匙只存在這台裝置。'; render(); return; }
+    if (!key) { $('syncState').textContent = '請用專屬連結開啟一次，庫存、收盤價、作手觀點會自動同步，跟空間一樣。'; render(); return; }
     if (syncing) return;
     syncing = true;
     const btn = $('refreshBtn'); btn.disabled = true; btn.textContent = '同步中…';
@@ -308,20 +328,36 @@ if (typeof document !== 'undefined') {
       $('syncState').textContent = `已同步（${fmtTime(syncedAt)}，台灣時間）：庫存 ${holdings.length} 檔、作手觀點 ${syncedViewpoints.length} 篇。改庫存請去空間改，這頁是只看的鏡像。`;
       notice('');
     } catch (e) {
-      $('vpKeyForm').hidden = false;
-      $('syncState').textContent = '同步失敗：鑰匙可能不正確，或網路問題。確認鑰匙後重新儲存；目前顯示的是這台上次同步的資料。';
+      $('syncState').textContent = '同步失敗：請用專屬連結重新開啟，或檢查網路；目前顯示的是這台上次同步的資料。';
     } finally {
       syncing = false; btn.disabled = false; btn.textContent = '重新同步';
       render();
     }
   }
-  $('vpKeyForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const key = $('vpKey').value.trim();
-    if (!key) return;
-    localStorage.setItem(VP_SYNC_KEY, key);
-    $('vpKey').value = '';
-    syncAll();
+
+  function showPanel(name) {
+    const vp = name === 'viewpoints';
+    $('panelHoldings').hidden = vp; $('panelViewpoints').hidden = !vp;
+    $('tabHoldings').classList.toggle('active', !vp); $('tabViewpoints').classList.toggle('active', vp);
+    window.scrollTo(0, 0);
+  }
+  $('tabHoldings').onclick = () => showPanel('holdings');
+  $('tabViewpoints').onclick = () => showPanel('viewpoints');
+  let chartScrollY = 0;
+  $('vpList').addEventListener('click', e => {
+    const btn = e.target.closest('.chart-btn'); if (!btn) return;
+    const c = syncedViewpoints[+btn.dataset.vp]?.charts?.[+btn.dataset.chart]; if (!c) return;
+    chartScrollY = window.scrollY;
+    $('chartDialogBody').innerHTML = `<h3>${esc(c.ticker)} 走勢圖</h3>${chartSvg(c, true)}`;
+    history.pushState({ chart: true }, '');
+    $('chartDialog').showModal();
+  });
+  $('chartDialog').addEventListener('close', () => {
+    if (history.state?.chart) history.back();
+    window.scrollTo(0, chartScrollY);
+  });
+  window.addEventListener('popstate', () => {
+    if ($('chartDialog').open) { $('chartDialog').close(); window.scrollTo(0, chartScrollY); }
   });
   $('sessionSelect').onchange = render;
   $('refreshBtn').onclick = () => syncAll();
