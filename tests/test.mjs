@@ -85,3 +85,35 @@ assert.equal(placeholder.sessions.after, undefined);
 assert.equal(placeholder.sessions.regular.price, 338.03); // falls back to regular close
 
 console.log('All tests passed.');
+
+// PWA installability: manifest, icons, service worker, install UI
+import { readFileSync, existsSync } from 'node:fs';
+const root = new URL('../', import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
+assert.equal(manifest.name, '庫存損益');
+assert.equal(manifest.short_name, '庫存損益');
+assert.equal(manifest.start_url, '.'); // relative: works under /inventory-pl/
+assert.equal(manifest.scope, '.');
+assert.equal(manifest.display, 'standalone');
+assert.ok(manifest.theme_color && manifest.background_color);
+const iconSizes = manifest.icons.map(i => `${i.sizes}:${i.purpose}`);
+assert.ok(iconSizes.includes('192x192:any'));
+assert.ok(iconSizes.includes('512x512:any'));
+assert.ok(iconSizes.includes('512x512:maskable'));
+for (const icon of manifest.icons) {
+  const path = new URL(icon.src, root);
+  assert.ok(existsSync(path), `missing icon ${icon.src}`);
+  assert.ok(readFileSync(path, 'utf8').includes('viewBox="0 0 512 512"'), `${icon.src} svg`);
+}
+const indexHtml = readFileSync(new URL('index.html', root), 'utf8');
+assert.ok(indexHtml.includes('rel="manifest" href="manifest.webmanifest"'));
+assert.ok(indexHtml.includes('name="theme-color"'));
+assert.ok(indexHtml.includes('id="installBtn"'));
+const sw = readFileSync(new URL('sw.js', root), 'utf8');
+assert.ok(sw.includes("url.origin !== self.location.origin")); // price requests bypass cache
+assert.ok(!sw.includes('allorigins') && !sw.includes('robinhood'));
+const appJs = readFileSync(new URL('app.js', root), 'utf8');
+assert.ok(appJs.includes('beforeinstallprompt'));
+assert.ok(appJs.includes("serviceWorker.register('sw.js')"));
+assert.ok(appJs.includes('display-mode: standalone'));
+console.log('PWA checks passed.');

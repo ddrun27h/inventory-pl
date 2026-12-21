@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>庫存損益</title>
 <meta name="description" content="自己輸入庫存、只存在自己瀏覽器的美股庫存損益工具。">
+<meta name="theme-color" content="#175cd3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="庫存損益">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,6 +48,15 @@
   </section>
 
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <p id="offlineBanner" class="offline-banner" hidden>目前離線：顯示的是這台裝置上次抓到的收盤價快取，不是新價。連上網路後按「抓取價格」更新。</p>
+
+  <section id="installCard" class="install-card" aria-label="安裝到主畫面" hidden>
+    <div>
+      <h2>安裝到主畫面</h2>
+      <p id="installHint">裝好後從主畫面圖示打開，跟一般 App 一樣全螢幕使用。</p>
+    </div>
+    <button id="installBtn" type="button">安裝到主畫面</button>
+  </section>
 
   <section id="emptyState" class="empty" hidden>
     <h2>還沒有庫存</h2>

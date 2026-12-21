@@ -197,6 +197,7 @@ if (typeof document !== 'undefined') {
   async function refresh() {
     if (fetching) return;
     if (!holdings.length) { notice('先新增持股，再抓價格。'); render(); return; }
+    if (!navigator.onLine) { notice('目前離線，顯示的是這台裝置上次的收盤價快取，不是新價。連上網路後再按「抓取價格」。'); render(); return; }
     fetching = true;
     const btn = $('refreshBtn');
     btn.disabled = true; btn.textContent = '抓取中…'; btn.setAttribute('aria-busy', 'true');
@@ -314,6 +315,54 @@ if (typeof document !== 'undefined') {
     } catch (err) { notice(`匯入失敗：${err.message}`); }
     e.target.value = '';
   };
+
+  // --- PWA: install prompt + service worker + offline label ---
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  let deferredInstallPrompt = null;
+  function updateInstallCard() {
+    const card = $('installCard');
+    if (!card) return;
+    if (isStandalone()) { card.hidden = true; return; }
+    card.hidden = false;
+    $('installHint').textContent = deferredInstallPrompt
+      ? '裝好後從主畫面圖示打開，跟一般 App 一樣全螢幕使用。'
+      : '如果按了沒有跳出安裝視窗：用 Chrome 開這一頁，點右上角選單（⋮）→「安裝應用程式」或「加到主畫面」，再點「安裝／新增」。';
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallCard();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    updateInstallCard();
+    notice('已安裝到主畫面，之後從圖示打開就好。');
+  });
+  $('installBtn').onclick = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      updateInstallCard();
+      if (choice?.outcome === 'dismissed') {
+        notice('先不裝也沒關係，之後隨時可以從瀏覽器選單「安裝應用程式／加到主畫面」。');
+      }
+    } else {
+      $('installHint').textContent = '用 Chrome 開這一頁，點右上角選單（⋮）→「安裝應用程式」或「加到主畫面」，再點「安裝／新增」。如果選單裡沒有這一項，先重新整理頁面再看一次。';
+      notice('這個瀏覽器沒有跳出自動安裝，請照上面步驟手動加到主畫面。');
+    }
+  };
+  function updateOfflineBanner() { $('offlineBanner').hidden = navigator.onLine; }
+  window.addEventListener('online', updateOfflineBanner);
+  window.addEventListener('offline', updateOfflineBanner);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+  updateInstallCard();
+  updateOfflineBanner();
 
   loadLocal();
   render();
