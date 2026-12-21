@@ -43,8 +43,3 @@ footer{margin-top:18px}
 #refreshBtn:disabled{opacity:.55;cursor:wait}
 
 .offline-banner{background:var(--card);border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 14px;line-height:1.5;font-size:14px;margin:6px 0}
-.install-card{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:8px 0 14px}
-.install-card h2{margin:0 0 4px}
-.install-card p{margin:0;color:var(--muted);line-height:1.6;font-size:14px;max-width:560px}
-#installBtn{min-height:44px;padding:10px 18px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-@media(prefers-color-scheme:dark){#installBtn{color:#0b1220}}

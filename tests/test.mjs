@@ -86,7 +86,7 @@ assert.equal(placeholder.sessions.regular.price, 338.03); // falls back to regul
 
 console.log('All tests passed.');
 
-// PWA installability: manifest, icons, service worker, install UI
+// PWA: manifest/icons/sw retained for browser-menu install; no install button or feature-description block on page (2026-12-21)
 import { readFileSync, existsSync } from 'node:fs';
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', root), 'utf8'));
@@ -108,12 +108,14 @@ for (const icon of manifest.icons) {
 const indexHtml = readFileSync(new URL('index.html', root), 'utf8');
 assert.ok(indexHtml.includes('rel="manifest" href="manifest.webmanifest"'));
 assert.ok(indexHtml.includes('name="theme-color"'));
-assert.ok(indexHtml.includes('id="installBtn"'));
+assert.ok(!indexHtml.includes('installBtn') && !indexHtml.includes('installCard')); // no install button on page
+assert.ok(!indexHtml.includes('<footer')); // no feature-description block
+for (const v of ['auto','overnight','pre','regular','after']) assert.ok(indexHtml.includes(`value="${v}"`), `session option ${v}`);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 assert.ok(sw.includes("url.origin !== self.location.origin")); // price requests bypass cache
 assert.ok(!sw.includes('allorigins') && !sw.includes('robinhood'));
 const appJs = readFileSync(new URL('app.js', root), 'utf8');
-assert.ok(appJs.includes('beforeinstallprompt'));
+assert.ok(!appJs.includes('beforeinstallprompt'));
 assert.ok(appJs.includes("serviceWorker.register('sw.js')"));
-assert.ok(appJs.includes('display-mode: standalone'));
+assert.ok(appJs.includes('SESSION_KEY')); // session choice persisted
 console.log('PWA checks passed.');
