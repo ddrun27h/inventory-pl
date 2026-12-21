@@ -3,15 +3,15 @@
 // so a stale price can never be served as if it were freshly fetched.
 // Holdings/quotes live in localStorage; offline the page shows that local
 // cache and labels it as offline.
-const CACHE = 'inventory-pl-shell-v6';
+const CACHE = 'inventory-pl-shell-v7';
 const SHELL = [
   './',
   './index.html',
   './app.js',
   './style.css',
   './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-maskable.svg',
+  './icons/icon-warm.svg',
+  './icons/icon-maskable-warm.svg',
 ];
 
 self.addEventListener('install', event => {
