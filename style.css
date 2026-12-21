@@ -1,5 +1,7 @@
-:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#667085;--line:#dfe3e8;--accent:#175cd3;--up:#d92d20;--down:#079455;--warn:#b54708}
-@media(prefers-color-scheme:dark){:root{--bg:#101418;--card:#1a2027;--text:#eef2f6;--muted:#a7b0bc;--line:#303943;--accent:#84adff;--up:#ff7a6b;--down:#32d583;--warn:#ffb86b}}
+/* Theme: default follows system; [data-theme] from the toggle wins. */
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--text:#17202a;--muted:#667085;--line:#dfe3e8;--accent:#175cd3;--on-accent:#fff;--up:#d92d20;--down:#079455;--warn:#b54708}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101418;--card:#1a2027;--text:#eef2f6;--muted:#a7b0bc;--line:#303943;--accent:#84adff;--on-accent:#0b1220;--up:#ff7a6b;--down:#32d583;--warn:#ffb86b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101418;--card:#1a2027;--text:#eef2f6;--muted:#a7b0bc;--line:#303943;--accent:#84adff;--on-accent:#0b1220;--up:#ff7a6b;--down:#32d583;--warn:#ffb86b}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
 body{overflow-x:hidden}
@@ -8,8 +10,7 @@ h1{font-size:28px;margin:0}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--mu
 main{width:100%;padding:10px clamp(14px,3vw,36px) 32px}
 button,.file-btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;white-space:nowrap}
 button:active,.file-btn:active{transform:translateY(1px)}
-#refreshBtn,#saveBtn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-@media(prefers-color-scheme:dark){#refreshBtn,#saveBtn{color:#0b1220}}
+#refreshBtn,#saveBtn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 @media(min-width:760px){.summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat,.editor,.empty,.holding{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
@@ -58,8 +59,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 
 .tabs{display:flex;gap:8px;padding:6px clamp(14px,3vw,36px) 0}
 .tab{flex:1;min-height:52px;font-size:17px;font-weight:700;border-radius:12px}
-.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-@media(prefers-color-scheme:dark){.tab.active{color:#0b1220}}
+.tab.active{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .sync-state{margin:10px 2px}
 .chart-fig{margin:10px 0}
 .chart-fig figcaption{color:var(--muted);font-size:14px;margin-bottom:6px}
@@ -74,3 +74,27 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .chart-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);width:min(94vw,760px);padding:16px}
 .chart-dialog::backdrop{background:rgba(0,0,0,.55)}
 .chart-dialog button{min-height:44px;width:100%;margin-top:10px}
+
+/* Designer layout pass 2026-12-21: cap content width, charts sized for reading
+   not full-bleed. Phone stays single column; tablet 2-up charts; desktop
+   3-up inside a 920px reading column. */
+.topbar,.tabs,main{max-width:1180px;margin-left:auto;margin-right:auto}
+.top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+#themeBtn{min-height:44px}
+#panelViewpoints{max-width:920px;margin:0 auto}
+.vp-text{max-width:72ch}
+.chart-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px 14px}
+.chart-fig{margin:8px auto;width:100%;max-width:560px;min-width:0}
+@media(min-width:720px){
+  .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-fig{max-width:none;margin:8px 0}
+}
+@media(min-width:1080px){
+  .chart-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.chart-dialog{width:min(94vw,680px)}
+@media(max-width:560px){
+  h1{font-size:24px}
+  .sub{font-size:14px}
+  #themeBtn,#refreshBtn{padding:10px 12px}
+}

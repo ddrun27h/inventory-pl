@@ -3,6 +3,7 @@ const HOLDINGS_KEY = 'inventory-pl.holdings.v1';
 // v2: close-only cache. v1 could contain intraday latest-trade prices; discard it.
 const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v2';
 const SESSION_KEY = 'inventory-pl.session.v1';
+const THEME_KEY = 'inventory-pl.theme.v1'; // 'system' | 'light' | 'dark', local only
 const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
 const VIEWPOINTS_KEY = 'inventory-pl.viewpoints.v1'; // local only, never uploaded
 const VP_SYNC_KEY = 'inventory-pl.viewpointKey.v1'; // sync key, local only
@@ -315,7 +316,7 @@ if (typeof document !== 'undefined') {
     $('vpList').innerHTML = syncedViewpoints.map((v, i) => `
       <article class="vp-item">
         <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''}</strong></div>
-        ${(v.charts || []).map((c, ci) => `<figure class="chart-fig"><figcaption>${esc(c.ticker)} 近 ${c.series.length} 日收盤與量（點圖放大）</figcaption><button type="button" class="chart-btn" data-vp="${i}" data-chart="${ci}" aria-label="放大 ${esc(c.ticker)} 圖表">${chartSvg(c, false)}</button></figure>`).join('')}
+        ${(v.charts || []).length ? `<div class="chart-grid">${(v.charts || []).map((c, ci) => `<figure class="chart-fig"><figcaption>${esc(c.ticker)} 近 ${c.series.length} 日收盤與量（點圖放大）</figcaption><button type="button" class="chart-btn" data-vp="${i}" data-chart="${ci}" aria-label="放大 ${esc(c.ticker)} 圖表">${chartSvg(c, false)}</button></figure>`).join('')}</div>` : ''}
         <details ${i === 0 ? 'open' : ''}><summary>全文</summary><pre class="vp-text">${esc(v.text)}</pre></details>
       </article>`).join('');
   }
@@ -429,6 +430,23 @@ if (typeof document !== 'undefined') {
       history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : ''));
     }
   } catch {}
+
+  const THEME_ORDER = ['system', 'light', 'dark'];
+  const THEME_LABEL = { system: '跟系統', light: '淺色', dark: '深色' };
+  function applyTheme(mode) {
+    if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+    else delete document.documentElement.dataset.theme;
+    $('themeBtn').textContent = THEME_LABEL[mode] || THEME_LABEL.system;
+    $('themeBtn').setAttribute('aria-label', `深淺色：${THEME_LABEL[mode] || THEME_LABEL.system}，點按切換`);
+  }
+  let themeMode = localStorage.getItem(THEME_KEY) || 'system';
+  if (!THEME_ORDER.includes(themeMode)) themeMode = 'system';
+  applyTheme(themeMode);
+  $('themeBtn').addEventListener('click', () => {
+    themeMode = THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length];
+    localStorage.setItem(THEME_KEY, themeMode);
+    applyTheme(themeMode);
+  });
   updateOfflineBanner();
   loadCache();
   render();
