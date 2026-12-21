@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "alg": "AES-GCM",
+  "kdf": "PBKDF2-SHA256",
+  "iterations": 310000,
+  "salt": "clbG5o9IvmypBX40SOXpuw==",
+  "iv": "aqNENlEkc5q/0/8z",
+  "updatedAt": "2026-12-21T02:13:36.503Z",
+  "data": "l1VqVjMYXLG+a7tfnYiLzHjYrqDNxnEsXla3EGMsJKCK7GKJGkR4JxMgnbSQ3y3BQ84YOdi1X1W+rmsilBIKqBdeBTlzgBl868fBPVviQrd51bNV5TQsK99VG6GlWeYH"
+}
