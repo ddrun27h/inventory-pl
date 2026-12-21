@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const app = require('../app.js');
-const { parseYahoo, parseRobinhood, scheduledSession } = await import('../scripts/update-prices.mjs');
+const { parseYahoo, parseRobinhood, scheduledSession, scheduledPlan } = await import('../scripts/update-prices.mjs');
 
 // Holding validation / import-export round trip shape
 assert.deepEqual(app.validateHolding({ symbol: 'brk.b', shares: '2', cost: '400' }), { symbol: 'BRK-B', shares: 2, cost: 400 });
@@ -47,12 +47,16 @@ assert.equal(parsed.sessions.regular.price, 100);
 assert.equal(parsed.sessions.after.price, 101);
 assert.equal(parsed.previousClose, 90);
 
-// Scheduled-session gate (ET): 09:40 pre, 16:10 regular, 20:10 after, 04:10 overnight, noon none
+// Scheduled-session gate (ET): latest closed session at any time, so a
+// GitHub cron delayed by hours still backfills the right close.
 assert.equal(scheduledSession(new Date('2026-12-18T14:40:00Z')), 'pre');       // 09:40 EST
 assert.equal(scheduledSession(new Date('2026-12-18T21:10:00Z')), 'regular');   // 16:10 EST
 assert.equal(scheduledSession(new Date('2026-12-19T01:10:00Z')), 'after');     // 20:10 EST
 assert.equal(scheduledSession(new Date('2026-12-18T09:10:00Z')), 'overnight'); // 04:10 EST
-assert.equal(scheduledSession(new Date('2026-12-18T17:00:00Z')), null);        // 12:00 EST
+assert.equal(scheduledSession(new Date('2026-12-18T17:00:00Z')), 'pre');       // 12:00 EST, late pre run
+assert.equal(scheduledSession(new Date('2026-12-19T06:00:00Z')), 'after');     // 01:00 EST, late after run
 assert.equal(scheduledSession(new Date('2026-07-01T13:40:00Z')), 'pre');       // 09:40 EDT (DST)
+assert.deepEqual(scheduledPlan(new Date('2026-12-18T23:00:00Z')).sessions, ['regular', 'pre']); // 18:00 EST heals both
+assert.equal(scheduledPlan(new Date('2026-12-20T15:00:00Z')), null);           // Sunday: nothing owed
 
 console.log('All tests passed.');

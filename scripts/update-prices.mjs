@@ -29,16 +29,37 @@ export function sessionForEtTime(hour, minute) {
   return 'overnight';
 }
 // Which just-closed session a scheduled run should capture, by ET clock.
-// Windows are wide so GitHub cron delays still capture the right session;
-// data timestamps are validated again before anything is stored.
+// GitHub cron can be delayed by hours or dropped, so this returns the most
+// recent closed session at ANY time (not a narrow window): a late run still
+// backfills the right close from Yahoo's 5-day bars. Only overnight depends
+// on Robinhood's latest non-regular print, so it is captured in the
+// 04:02-09:29 ET window before pre-market prints overwrite it.
 export function scheduledSession(date = new Date()) {
   const { hour, minute } = etParts(date);
   const m = hour * 60 + minute;
-  if (m >= 4 * 60 + 2 && m < 7 * 60) return 'overnight';
-  if (m >= 9 * 60 + 35 && m < 12 * 60) return 'pre';
-  if (m >= 16 * 60 + 5 && m < 19 * 60) return 'regular';
-  if (m >= 20 * 60 + 5) return 'after';
-  return null;
+  if (m >= 4 * 60 + 2 && m < 9 * 60 + 30) return 'overnight';
+  if (m >= 9 * 60 + 32 && m < 16 * 60) return 'pre';
+  if (m >= 16 * 60 + 2 && m < 20 * 60) return 'regular';
+  if (m >= 20 * 60 + 2) return 'after';
+  if (m < 4 * 60) return 'after'; // after-midnight late run: yesterday's after close
+  return null; // 09:30-09:31 / 16:00-16:01 / 20:00-20:01 / 04:00-04:01 settle minutes
+}
+// Sessions a scheduled run should (re)capture: the latest closed one plus
+// earlier same-day closes Yahoo can still backfill, so one late run heals
+// several missed crons at once.
+export function scheduledPlan(date = new Date()) {
+  const latest = scheduledSession(date);
+  if (!latest) return null;
+  const { date: etDate, weekday, hour } = etParts(date);
+  // Weekend: only Saturday morning still owes Friday night's overnight close.
+  if (weekday === 'Sun' || (weekday === 'Sat' && hour >= 10)) return null;
+  const sessions = {
+    overnight: ['overnight', 'after', 'regular', 'pre'],
+    pre: ['pre', 'regular', 'after'],
+    regular: ['regular', 'pre'],
+    after: ['after', 'regular', 'pre'],
+  }[latest];
+  return { latest, sessions, key: `${etDate}:${latest}` };
 }
 const validPrice = v => Number.isFinite(v) && v > 0;
 
@@ -142,11 +163,11 @@ async function fetchRobinhood(symbol) {
   throw lastErr;
 }
 
-function mergeQuote(existing, incoming, onlySession) {
+function mergeQuote(existing, incoming, onlySessions) {
   const out = existing ? structuredClone(existing) : { sessions: {} };
   out.sessions ||= {};
   for (const s of SESSION_ORDER) {
-    if (onlySession && s !== onlySession) continue;
+    if (onlySessions && !onlySessions.includes(s)) continue;
     const inc = incoming.sessions?.[s];
     if (!inc || !validPrice(inc.price) || !inc.time) continue;
     const cur = out.sessions[s];
@@ -165,39 +186,47 @@ function mergeQuote(existing, incoming, onlySession) {
 
 async function main() {
   const arg = (process.argv[2] || process.env.SESSION || 'auto').toLowerCase();
-  const target = arg === 'auto' ? scheduledSession() : arg;
-  if (!target) { console.log('Outside a session-close capture window (ET); nothing to do.'); return; }
-  if (!['all', ...SESSION_ORDER].includes(target)) throw new Error(`Unknown session: ${target}`);
-  const onlySession = target === 'all' ? null : target;
-  console.log(`Capturing session: ${target} (ET now ${JSON.stringify(etParts())})`);
+  const plan = arg === 'auto' ? scheduledPlan() : null;
+  if (arg === 'auto' && !plan) { console.log('Session-close settle minute (ET); nothing to do.'); return; }
+  if (arg !== 'auto' && !['all', ...SESSION_ORDER].includes(arg)) throw new Error(`Unknown session: ${arg}`);
+  const onlySessions = plan ? plan.sessions : (arg === 'all' ? null : [arg]);
+  console.log(`Capturing sessions: ${onlySessions ? onlySessions.join(',') : 'all'} (ET now ${JSON.stringify(etParts())})`);
 
   const { symbols } = JSON.parse(await readFile(path.join(root, 'symbols.json'), 'utf8'));
   let existing = { symbols: {} };
   try { existing = JSON.parse(await readFile(path.join(root, 'prices.json'), 'utf8')); } catch {}
-  const next = { generatedAt: existing.generatedAt || null, source: 'Yahoo Finance (pre/regular/after) + Robinhood (overnight/non-regular); unofficial free endpoints', symbols: structuredClone(existing.symbols || {}) };
+  // Frequent cron + late/dropped runs: once this close is captured, later
+  // runs exit before fetching, so retries are cheap and never re-commit.
+  if (plan && existing.captureKey === plan.key) { console.log(`Close ${plan.key} already captured; nothing to do.`); return; }
+  const next = { generatedAt: existing.generatedAt || null, captureKey: existing.captureKey || null, source: 'Yahoo Finance (pre/regular/after) + Robinhood (overnight/non-regular); unofficial free endpoints', symbols: structuredClone(existing.symbols || {}) };
 
-  // Yahoo covers pre/regular/after; Robinhood covers overnight. For "all"
-  // (manual seed) run both. Overnight-only runs skip Yahoo.
+  // Yahoo covers pre/regular/after (5-day bars backfill late runs);
+  // Robinhood covers overnight. Manual "all" runs both.
+  const wantYahoo = !onlySessions || onlySessions.some(s => s !== 'overnight');
+  const wantRobinhood = !onlySessions || onlySessions.includes('overnight');
   let ok = 0, failed = 0;
-  if (target !== 'overnight') {
+  if (wantYahoo) {
     const results = await pool(symbols, 12, fetchYahoo);
     results.forEach((r, i) => {
-      if (r && !r.error) { next.symbols[symbols[i]] = mergeQuote(next.symbols[symbols[i]], r, onlySession); ok++; }
+      if (r && !r.error) { next.symbols[symbols[i]] = mergeQuote(next.symbols[symbols[i]], r, onlySessions); ok++; }
       else { failed++; console.warn(`Yahoo ${symbols[i]}: ${r?.error || 'no data'}`); }
     });
   }
-  if (target === 'overnight' || target === 'all') {
+  if (wantRobinhood) {
     const results = await pool(symbols, 4, fetchRobinhood);
     results.forEach((r, i) => {
-      if (r && !r.error) { next.symbols[symbols[i]] = mergeQuote(next.symbols[symbols[i]], r, onlySession); ok++; }
+      if (r && !r.error) { next.symbols[symbols[i]] = mergeQuote(next.symbols[symbols[i]], r, onlySessions); ok++; }
       else { failed++; console.warn(`Robinhood ${symbols[i]}: ${r?.error || 'no data'}`); }
     });
   }
   console.log(`Fetched ok=${ok} failed=${failed} symbols=${symbols.length}`);
   if (ok === 0) { console.log('No successful fetches; keeping previous prices.json unchanged.'); return; }
+  // Mark this close captured only on a broadly successful fetch, so a
+  // rate-limited run is retried by the next frequent cron.
+  if (plan && ok >= symbols.length * 0.5) next.captureKey = plan.key;
 
-  const before = JSON.stringify(existing.symbols || {});
-  const after = JSON.stringify(next.symbols);
+  const before = JSON.stringify({ s: existing.symbols || {}, k: existing.captureKey || null });
+  const after = JSON.stringify({ s: next.symbols, k: next.captureKey });
   if (before === after) { console.log('Prices unchanged; not rewriting prices.json (no meaningless commit).'); return; }
   next.generatedAt = new Date().toISOString();
   await writeFile(path.join(root, 'prices.json'), JSON.stringify(next, null, 1) + '\n');
