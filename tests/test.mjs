@@ -116,7 +116,7 @@ assert.ok(sw.includes("url.origin !== self.location.origin")); // price requests
 assert.ok(!sw.includes('allorigins') && !sw.includes('robinhood'));
 const appJs = readFileSync(new URL('app.js', root), 'utf8');
 assert.ok(!appJs.includes('beforeinstallprompt'));
-assert.ok(appJs.includes("serviceWorker.register('sw.js')"));
+assert.ok(appJs.includes("serviceWorker.register('sw.js', { updateViaCache: 'none' })"));
 assert.ok(appJs.includes('SESSION_KEY')); // session choice persisted
 console.log('PWA checks passed.');
 
