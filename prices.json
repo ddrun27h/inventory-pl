@@ -1,0 +1,2988 @@
+{
+ "generatedAt": "2026-12-21T00:17:54.329Z",
+ "source": "Yahoo Finance (pre/regular/after) + Robinhood (overnight/non-regular); unofficial free endpoints",
+ "symbols": {
+  "SPY": {
+   "sessions": {
+    "pre": {
+     "price": 715.14,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 727.3099975585938,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 728.409,
+     "time": "2026-12-19T00:59:48.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 719.0900268554688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "QQQ": {
+   "sessions": {
+    "pre": {
+     "price": 664.95,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 677.7999877929688,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 679.2612,
+     "time": "2026-12-19T00:59:59.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 667.5540161132812,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "DIA": {
+   "sessions": {
+    "pre": {
+     "price": 488.98,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 495.3800048828125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 495.82,
+     "time": "2026-12-19T00:41:48.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 490.30999755859375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "IWM": {
+   "sessions": {
+    "pre": {
+     "price": 264.74,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 266.7900085449219,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 267.288,
+     "time": "2026-12-19T00:59:51.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 264.8900146484375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "VOO": {
+   "sessions": {
+    "pre": {
+     "price": 659.4082,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 670.75,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 671.96,
+     "time": "2026-12-19T00:58:43.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 660.9500122070312,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "VTI": {
+   "sessions": {
+    "pre": {
+     "price": 354.02,
+     "time": "2026-12-18T14:08:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 359.8299865722656,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 360.7999,
+     "time": "2026-12-19T00:58:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 354.79998779296875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SCHD": {
+   "sessions": {
+    "pre": {
+     "price": 33.7984,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 34.20500183105469,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 34.2501,
+     "time": "2026-12-19T00:58:54.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 33.689998626708984,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "JEPI": {
+   "sessions": {
+    "pre": {
+     "price": 55.6001,
+     "time": "2026-12-18T14:02:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 56.22999954223633,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 56.28,
+     "time": "2026-12-19T00:39:50.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 55.66999816894531,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "JEPQ": {
+   "sessions": {
+    "pre": {
+     "price": 54.45,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 55.09000015258789,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 55.1855,
+     "time": "2026-12-19T00:56:04.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 54.540000915527344,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "TLT": {
+   "sessions": {
+    "pre": {
+     "price": 80.29,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 80.34500122070312,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 80.41,
+     "time": "2026-12-19T00:59:59.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 80.56500244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "GLD": {
+   "sessions": {
+    "pre": {
+     "price": 333.22,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 334.03,
+     "time": "2026-12-18T20:59:59.997Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 334.9,
+     "time": "2026-12-19T00:59:47.597Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 339.19,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SLV": {
+   "sessions": {
+    "pre": {
+     "price": 38.0788,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 38.4900016784668,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 38.7,
+     "time": "2026-12-19T00:59:23.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 39.290000915527344,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "USO": {
+   "sessions": {
+    "pre": {
+     "price": 136.79,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 136.61,
+     "time": "2026-12-18T20:59:56.371Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 137,
+     "time": "2026-12-19T00:53:18.872Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 136.02,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "UNG": {
+   "sessions": {
+    "pre": {
+     "price": 10.1605,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 10.17,
+     "time": "2026-12-18T20:59:58.975Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 10.15,
+     "time": "2026-12-19T00:59:36.845Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 10.28,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ARKK": {
+   "sessions": {
+    "pre": {
+     "price": 74,
+     "time": "2026-12-18T14:00:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 76.72,
+     "time": "2026-12-18T20:59:57.022Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 76.9,
+     "time": "2026-12-19T00:57:47.382Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 74.97,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SOXX": {
+   "sessions": {
+    "pre": {
+     "price": 145.77,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 148.57,
+     "time": "2026-12-18T20:59:59.894Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 149.1238,
+     "time": "2026-12-19T00:59:59.529Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 148.78,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SMH": {
+   "sessions": {
+    "pre": {
+     "price": 460.4,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 470.3,
+     "time": "2026-12-18T20:59:59.990Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 470.96,
+     "time": "2026-12-19T00:57:56.524Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 468.28,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLK": {
+   "sessions": {
+    "pre": {
+     "price": 164.12,
+     "time": "2026-12-18T14:06:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 168.3,
+     "time": "2026-12-18T20:59:59.801Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 168.72,
+     "time": "2026-12-19T00:59:47.911Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 165.48,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLF": {
+   "sessions": {
+    "pre": {
+     "price": 54.28,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 54.915,
+     "time": "2026-12-18T20:59:59.898Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 55.04,
+     "time": "2026-12-19T00:58:21.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 54.25,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLE": {
+   "sessions": {
+    "pre": {
+     "price": 59.08,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 60.06,
+     "time": "2026-12-18T20:59:59.441Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 60.11,
+     "time": "2026-12-19T00:55:29.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 58.69,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLV": {
+   "sessions": {
+    "pre": {
+     "price": 178.3866,
+     "time": "2026-12-18T14:08:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 178.08,
+     "time": "2026-12-18T20:59:59.946Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 178,
+     "time": "2026-12-19T00:23:49.303Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 177.8,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLY": {
+   "sessions": {
+    "pre": {
+     "price": 115.26,
+     "time": "2026-12-18T13:46:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 117.68,
+     "time": "2026-12-18T20:59:59.855Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 117.78,
+     "time": "2026-12-18T23:05:53.635Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 115.36,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLP": {
+   "sessions": {
+    "pre": {
+     "price": 88.49,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 89.13,
+     "time": "2026-12-18T20:59:59.620Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 89.44,
+     "time": "2026-12-19T00:51:07.572Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 88.02,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLI": {
+   "sessions": {
+    "pre": {
+     "price": 163.43,
+     "time": "2026-12-18T14:08:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 165.99000549316406,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 166.25,
+     "time": "2026-12-18T23:56:31.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 163.61000061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLB": {
+   "sessions": {
+    "pre": {
+     "price": 48.2458,
+     "time": "2026-12-18T13:56:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 48.974998474121094,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 49.15,
+     "time": "2026-12-19T00:11:13.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 48.47999954223633,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLU": {
+   "sessions": {
+    "pre": {
+     "price": 42.74,
+     "time": "2026-12-18T14:08:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 42.970001220703125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 42.9769,
+     "time": "2026-12-19T00:10:01.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 42.709999084472656,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLRE": {
+   "sessions": {
+    "pre": {
+     "price": 44.25,
+     "time": "2026-12-18T13:30:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 44.29999923706055,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 44.1525,
+     "time": "2026-12-19T00:55:07.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 44.220001220703125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XLC": {
+   "sessions": {
+    "pre": {
+     "price": 111.6,
+     "time": "2026-12-18T14:04:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 113.98999786376953,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 113.99,
+     "time": "2026-12-18T22:30:28.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 111.1449966430664,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AAPL": {
+   "sessions": {
+    "pre": {
+     "price": 331.93,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 338.0299987792969,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 338.625,
+     "time": "2026-12-19T00:59:16.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 328.70001220703125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MSFT": {
+   "sessions": {
+    "pre": {
+     "price": 445.19,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 452.739990234375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 454.4187,
+     "time": "2026-12-19T00:59:11.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 439.510009765625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "NVDA": {
+   "sessions": {
+    "pre": {
+     "price": 137.76,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 141.22999572753906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 141.77,
+     "time": "2026-12-19T00:59:58.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 137.94900512695312,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AMZN": {
+   "sessions": {
+    "pre": {
+     "price": 260.93,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 264.6700134277344,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 266.17,
+     "time": "2026-12-19T00:59:52.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 259.6000061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "GOOGL": {
+   "sessions": {
+    "pre": {
+     "price": 279.37,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 282.5849914550781,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 284.3064,
+     "time": "2026-12-19T00:59:59.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 279.8500061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "GOOG": {
+   "sessions": {
+    "pre": {
+     "price": 274.78,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 278.739990234375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 280.3788,
+     "time": "2026-12-19T00:59:57.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 275.3599853515625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "META": {
+   "sessions": {
+    "pre": {
+     "price": 710.59,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 712.54,
+     "time": "2026-12-18T20:59:59.993Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 714.99,
+     "time": "2026-12-19T00:59:41.387Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 703.8,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "TSLA": {
+   "sessions": {
+    "pre": {
+     "price": 375.58,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 393.425,
+     "time": "2026-12-18T20:59:59.990Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 393.5,
+     "time": "2026-12-19T00:59:59.200Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 376.03,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AVGO": {
+   "sessions": {
+    "pre": {
+     "price": 385.75,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 391.36,
+     "time": "2026-12-18T20:59:59.959Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 391.7,
+     "time": "2026-12-19T00:57:54.594Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 389.05,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "BRK-B": {
+   "sessions": {
+    "pre": {
+     "price": 567.43,
+     "time": "2026-12-18T14:10:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 576.9199829101562,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 576.5,
+     "time": "2026-12-19T00:57:34.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 567.1199951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "JPM": {
+   "sessions": {
+    "pre": {
+     "price": 301,
+     "time": "2026-12-18T14:06:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 304.25,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 305.399,
+     "time": "2026-12-19T00:56:54.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 300.94000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "V": {
+   "sessions": {
+    "pre": {
+     "price": 424.9982,
+     "time": "2026-12-18T14:00:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 428.1400146484375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 429.749,
+     "time": "2026-12-19T00:35:16.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 423.9200134277344,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MA": {
+   "sessions": {
+    "pre": {
+     "price": 646.5,
+     "time": "2026-12-18T13:10:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 655.02001953125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 654.8,
+     "time": "2026-12-18T21:18:09.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 646.1799926757812,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "UNH": {
+   "sessions": {
+    "pre": {
+     "price": 349.17,
+     "time": "2026-12-18T14:10:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 347.245,
+     "time": "2026-12-18T20:59:59.702Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    },
+    "after": {
+     "price": 347.1073,
+     "time": "2026-12-19T00:50:49.194Z",
+     "tradeDate": "2026-12-18",
+     "source": "Robinhood"
+    }
+   },
+   "previousClose": 349.16,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "XOM": {
+   "sessions": {
+    "pre": {
+     "price": 151.52,
+     "time": "2026-12-18T14:04:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 154.22999572753906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 154.02,
+     "time": "2026-12-19T00:01:33.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 150.1199951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "COST": {
+   "sessions": {
+    "pre": {
+     "price": 1026.1,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 1041.3199462890625,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 1040.36,
+     "time": "2026-12-18T23:42:09.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 1019.4000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "HD": {
+   "sessions": {
+    "pre": {
+     "price": 331,
+     "time": "2026-12-18T13:56:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 332.3399963378906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 332.19,
+     "time": "2026-12-19T00:57:26.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 330.19000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PG": {
+   "sessions": {
+    "pre": {
+     "price": 171.9,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 174.30499267578125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 174.4,
+     "time": "2026-12-19T00:03:30.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 171.9199981689453,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "JNJ": {
+   "sessions": {
+    "pre": {
+     "price": 253.6,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 254.11000061035156,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 254.393,
+     "time": "2026-12-19T00:50:37.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 253.02999877929688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "WMT": {
+   "sessions": {
+    "pre": {
+     "price": 121.49,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 121.77999877929688,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 121.75,
+     "time": "2026-12-19T00:51:38.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 120.12000274658203,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "NFLX": {
+   "sessions": {
+    "pre": {
+     "price": 60.86,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 61.54999923706055,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 61.655,
+     "time": "2026-12-19T00:59:57.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 60.47999954223633,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AMD": {
+   "sessions": {
+    "pre": {
+     "price": 502.76,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 513.02001953125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 514.52,
+     "time": "2026-12-19T00:59:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 507.2699890136719,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CRM": {
+   "sessions": {
+    "pre": {
+     "price": 159.65,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 157.75,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 158.25,
+     "time": "2026-12-19T00:59:01.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 159.2899932861328,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ORCL": {
+   "sessions": {
+    "pre": {
+     "price": 118.67,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 120.48999786376953,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 120.962,
+     "time": "2026-12-19T00:59:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 120.08000183105469,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ADBE": {
+   "sessions": {
+    "pre": {
+     "price": 201.99,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 205.0800018310547,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 205.22,
+     "time": "2026-12-19T00:47:16.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 202.36000061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "BAC": {
+   "sessions": {
+    "pre": {
+     "price": 46.08,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 46.564998626708984,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 46.78,
+     "time": "2026-12-19T00:59:39.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 46.14500045776367,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CVX": {
+   "sessions": {
+    "pre": {
+     "price": 198.18,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 200.64999389648438,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 200.55,
+     "time": "2026-12-19T00:55:44.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 196.75,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "KO": {
+   "sessions": {
+    "pre": {
+     "price": 93.2,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 93.38999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 93.46,
+     "time": "2026-12-19T00:59:43.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 92.80999755859375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PEP": {
+   "sessions": {
+    "pre": {
+     "price": 137.83,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 139.4199981689453,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 139.2122,
+     "time": "2026-12-19T00:02:02.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 136.5050048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MRK": {
+   "sessions": {
+    "pre": {
+     "price": 137.59,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 136.1300048828125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 136.283,
+     "time": "2026-12-19T00:59:38.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 137.94000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ABBV": {
+   "sessions": {
+    "pre": {
+     "price": 286.4536,
+     "time": "2026-12-18T14:04:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 285.1700134277344,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 285.37,
+     "time": "2026-12-19T00:32:14.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 284.94000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "TMO": {
+   "sessions": {
+    "pre": {
+     "price": 712.05,
+     "time": "2026-12-18T13:16:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 712.4600219726562,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 712,
+     "time": "2026-12-19T00:00:50.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 712.1799926757812,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ACN": {
+   "sessions": {
+    "pre": {
+     "price": 218.2,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 222.00999450683594,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 222.493,
+     "time": "2026-12-19T00:40:11.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 214.25999450683594,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MCD": {
+   "sessions": {
+    "pre": {
+     "price": 279.68,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 282.6400146484375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 282.5,
+     "time": "2026-12-19T00:58:47.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 279.760009765625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CSCO": {
+   "sessions": {
+    "pre": {
+     "price": 125.89,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 130.97999572753906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 131.1,
+     "time": "2026-12-19T00:57:21.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 125.26000213623047,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ABT": {
+   "sessions": {
+    "regular": {
+     "price": 104.95999908447266,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 104.289,
+     "time": "2026-12-19T00:07:36.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 103.69000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "DHR": {
+   "sessions": {
+    "regular": {
+     "price": 233.2100067138672,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 233.3,
+     "time": "2026-12-19T00:08:47.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 234.25999450683594,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "LIN": {
+   "sessions": {
+    "pre": {
+     "price": 491.89,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 494.1400146484375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 493.13,
+     "time": "2026-12-18T22:00:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 492.3500061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "WFC": {
+   "sessions": {
+    "pre": {
+     "price": 77.23,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 78.41500091552734,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 78.88,
+     "time": "2026-12-19T00:39:25.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 76.95999908447266,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "TXN": {
+   "sessions": {
+    "pre": {
+     "price": 288.19,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 300.07000732421875,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 300.2809,
+     "time": "2026-12-19T00:03:18.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 291.1099853515625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "QCOM": {
+   "sessions": {
+    "pre": {
+     "price": 166.07,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 168.97000122070312,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 169,
+     "time": "2026-12-19T00:57:46.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 168.13999938964844,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "INTU": {
+   "sessions": {
+    "pre": {
+     "price": 276.87,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 277.6700134277344,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 278.8,
+     "time": "2026-12-19T00:47:38.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 274.1700134277344,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AMGN": {
+   "sessions": {
+    "pre": {
+     "price": 477.45,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 475.5,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 473.0946,
+     "time": "2026-12-18T23:43:44.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 472.1400146484375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "IBM": {
+   "sessions": {
+    "pre": {
+     "price": 272.9598,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 277.75,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 278.5,
+     "time": "2026-12-19T00:57:04.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 270.8699951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "GE": {
+   "sessions": {
+    "pre": {
+     "price": 330.95,
+     "time": "2026-12-18T14:10:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 339.42999267578125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 340,
+     "time": "2026-12-19T00:52:21.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 331.9599914550781,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CAT": {
+   "sessions": {
+    "pre": {
+     "price": 565.08,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 572.1699829101562,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 573.75,
+     "time": "2026-12-19T00:57:35.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 569.8400268554688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "HON": {
+   "sessions": {
+    "pre": {
+     "price": 223.69,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 227.47999572753906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 228.03,
+     "time": "2026-12-18T21:38:44.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 221.1199951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "UNP": {
+   "sessions": {
+    "pre": {
+     "price": 278.78,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 281.79998779296875,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 281,
+     "time": "2026-12-19T00:11:34.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 278.760009765625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "LOW": {
+   "sessions": {
+    "pre": {
+     "price": 215.64,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 218.2100067138672,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 218.2,
+     "time": "2026-12-18T22:39:01.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 215.7100067138672,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SPGI": {
+   "sessions": {
+    "regular": {
+     "price": 461.2300109863281,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 461.33,
+     "time": "2026-12-18T21:57:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 454.1300048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "BKNG": {
+   "sessions": {
+    "pre": {
+     "price": 148.21,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 153.22999572753906,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 154.1142,
+     "time": "2026-12-18T23:13:54.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 148.27999877929688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AXP": {
+   "sessions": {
+    "pre": {
+     "price": 298.11,
+     "time": "2026-12-18T14:04:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 302.2699890136719,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 302.7,
+     "time": "2026-12-19T00:57:20.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 298.1300048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "RTX": {
+   "sessions": {
+    "pre": {
+     "price": 196.82,
+     "time": "2026-12-18T14:10:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 201.80999755859375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 201.7,
+     "time": "2026-12-18T23:16:18.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 196.61000061035156,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "BLK": {
+   "sessions": {
+    "pre": {
+     "price": 1093.29,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 1106.9224853515625,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 1111,
+     "time": "2026-12-18T23:52:04.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 1093.14501953125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MS": {
+   "sessions": {
+    "pre": {
+     "price": 167.7,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 168.1999969482422,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 169.5,
+     "time": "2026-12-19T00:55:04.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 167.8300018310547,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "GS": {
+   "sessions": {
+    "pre": {
+     "price": 813.6,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 823.4500122070312,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 826,
+     "time": "2026-12-19T00:49:59.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 814.5399780273438,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SCHW": {
+   "sessions": {
+    "pre": {
+     "price": 92.0338,
+     "time": "2026-12-18T13:38:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 92.79000091552734,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 92.98,
+     "time": "2026-12-18T22:31:16.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 92,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "C": {
+   "sessions": {
+    "pre": {
+     "price": 108.55,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 110.5199966430664,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 110.91,
+     "time": "2026-12-19T00:55:29.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 108.27999877929688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "BA": {
+   "sessions": {
+    "pre": {
+     "price": 151.85,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 156.33999633789062,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 156.75,
+     "time": "2026-12-19T00:58:33.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 152.25999450683594,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "DE": {
+   "sessions": {
+    "pre": {
+     "price": 613.52,
+     "time": "2026-12-18T13:26:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 622.7100219726562,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 622.73,
+     "time": "2026-12-18T22:05:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 613.8800048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MMM": {
+   "sessions": {
+    "pre": {
+     "price": 181.77,
+     "time": "2026-12-18T14:00:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 185.4600067138672,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 185.48,
+     "time": "2026-12-19T00:39:28.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 181.6649932861328,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "NKE": {
+   "sessions": {
+    "pre": {
+     "price": 33.1348,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 31.780000686645508,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 31.8367,
+     "time": "2026-12-19T00:59:55.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 34.05500030517578,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SBUX": {
+   "sessions": {
+    "pre": {
+     "price": 103.32,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 104.88999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 105.01,
+     "time": "2026-12-19T00:44:33.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 102.77999877929688,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "DIS": {
+   "sessions": {
+    "pre": {
+     "price": 126.65,
+     "time": "2026-12-18T14:04:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 129.13999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 129.55,
+     "time": "2026-12-19T00:41:05.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 126.38999938964844,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PFE": {
+   "sessions": {
+    "pre": {
+     "price": 25.9732,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 25.809999465942383,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 25.8818,
+     "time": "2026-12-19T00:56:39.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 26.020000457763672,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "T": {
+   "sessions": {
+    "pre": {
+     "price": 22.8,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 23.604999542236328,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 23.52,
+     "time": "2026-12-19T00:59:04.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 22.780000686645508,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "VZ": {
+   "sessions": {
+    "pre": {
+     "price": 48.66,
+     "time": "2026-12-18T14:12:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 50.04499816894531,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 50.03,
+     "time": "2026-12-19T00:59:38.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 48.470001220703125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CMCSA": {
+   "sessions": {
+    "pre": {
+     "price": 25.63,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 26.635000228881836,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 26.4412,
+     "time": "2026-12-19T00:57:23.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 25.540000915527344,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "INTC": {
+   "sessions": {
+    "pre": {
+     "price": 57.21,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 58.870399475097656,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 58.8582,
+     "time": "2026-12-19T00:59:49.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 58.599998474121094,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MU": {
+   "sessions": {
+    "pre": {
+     "price": 798,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 806.47998046875,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 804.3,
+     "time": "2026-12-19T00:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 862.4749755859375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "AMAT": {
+   "sessions": {
+    "pre": {
+     "price": 321.34,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 328.2900085449219,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 329.1206,
+     "time": "2026-12-19T00:56:49.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 326.57000732421875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "LRCX": {
+   "sessions": {
+    "pre": {
+     "price": 194.46,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 197.17999267578125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 196.1,
+     "time": "2026-12-19T00:57:18.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 199.7899932861328,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "KLAC": {
+   "sessions": {
+    "pre": {
+     "price": 149.58,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 152.85000610351562,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 153.2664,
+     "time": "2026-12-18T23:52:18.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 151.36500549316406,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ADI": {
+   "sessions": {
+    "pre": {
+     "price": 359.9,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 367.19000244140625,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 370,
+     "time": "2026-12-18T21:33:12.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 363.1199951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MRVL": {
+   "sessions": {
+    "pre": {
+     "price": 171.64,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 175.32000732421875,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 175.5547,
+     "time": "2026-12-19T00:59:44.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 176.76499938964844,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PANW": {
+   "sessions": {
+    "pre": {
+     "price": 479.36,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 487.3900146484375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 490.38,
+     "time": "2026-12-19T00:59:34.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 466.05999755859375,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "CRWD": {
+   "sessions": {
+    "pre": {
+     "price": 246.35,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 255.13999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 258.49,
+     "time": "2026-12-19T00:59:37.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 241.19000244140625,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SNOW": {
+   "sessions": {
+    "pre": {
+     "price": 285.4913,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 294.8999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 296.4,
+     "time": "2026-12-19T00:59:12.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 285.2850036621094,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "DDOG": {
+   "sessions": {
+    "pre": {
+     "price": 203.9737,
+     "time": "2026-12-18T14:24:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 203.13999938964844,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 203.91,
+     "time": "2026-12-18T23:39:38.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 201.32000732421875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "NET": {
+   "sessions": {
+    "pre": {
+     "price": 370.084,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 374.760009765625,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 380.5,
+     "time": "2026-12-19T00:59:52.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 366.2300109863281,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ZS": {
+   "sessions": {
+    "pre": {
+     "price": 275.18,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 284.45001220703125,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 285.0011,
+     "time": "2026-12-19T00:58:58.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 268.8800048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SHOP": {
+   "sessions": {
+    "pre": {
+     "price": 162.71,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 165.80999755859375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 166,
+     "time": "2026-12-19T00:31:02.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 166.6199951171875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PYPL": {
+   "sessions": {
+    "pre": {
+     "price": 54.46,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 55.36000061035156,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 55.4,
+     "time": "2026-12-19T00:47:29.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 54.22999954223633,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "UBER": {
+   "sessions": {
+    "pre": {
+     "price": 58.79,
+     "time": "2026-12-18T14:14:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 59.82500076293945,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 59.9,
+     "time": "2026-12-19T00:59:34.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 58.93000030517578,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ABNB": {
+   "sessions": {
+    "pre": {
+     "price": 182.1,
+     "time": "2026-12-18T13:42:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 184.41000366210938,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 184.098,
+     "time": "2026-12-18T22:38:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 182.42999267578125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "COIN": {
+   "sessions": {
+    "pre": {
+     "price": 89.87,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 93.68000030517578,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 95.2012,
+     "time": "2026-12-19T00:59:56.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 92.9000015258789,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "HOOD": {
+   "sessions": {
+    "pre": {
+     "price": 70.95,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 73.16000366210938,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 74.39,
+     "time": "2026-12-19T00:59:42.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 72.48999786376953,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "PLTR": {
+   "sessions": {
+    "pre": {
+     "price": 195.53,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 204.2899932861328,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 205.1,
+     "time": "2026-12-19T00:59:57.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 194.74000549316406,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "ARM": {
+   "sessions": {
+    "pre": {
+     "price": 186.52,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 195.30999755859375,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 196.3568,
+     "time": "2026-12-19T00:59:44.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 192.6300048828125,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "SMCI": {
+   "sessions": {
+    "pre": {
+     "price": 24.96,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 26.075000762939453,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 26.2333,
+     "time": "2026-12-19T00:59:49.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 25.440000534057617,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MSTR": {
+   "sessions": {
+    "pre": {
+     "price": 55.34,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 59.119998931884766,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 60.9981,
+     "time": "2026-12-19T00:59:57.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 58.779998779296875,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  },
+  "MARA": {
+   "sessions": {
+    "pre": {
+     "price": 4.54,
+     "time": "2026-12-18T14:28:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "regular": {
+     "price": 5.03000020980835,
+     "time": "2026-12-18T20:58:00.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    },
+    "after": {
+     "price": 5.09,
+     "time": "2026-12-19T00:59:53.000Z",
+     "tradeDate": "2026-12-18",
+     "source": "Yahoo Finance"
+    }
+   },
+   "previousClose": 4.710000038146973,
+   "previousCloseDate": "2026-12-17",
+   "tradeDate": "2026-12-18"
+  }
+ }
+}
