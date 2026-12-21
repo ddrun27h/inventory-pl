@@ -43,3 +43,15 @@ footer{margin-top:18px}
 #refreshBtn:disabled{opacity:.55;cursor:wait}
 
 .offline-banner{background:var(--card);border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 14px;line-height:1.5;font-size:14px;margin:6px 0}
+
+.viewpoints{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-sizing:border-box;max-width:100%}
+.viewpoints h2{margin:0 0 10px}
+.vp-empty{color:var(--muted);line-height:1.6}
+.vp-item{border-top:1px solid var(--line);padding:10px 0}
+.vp-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vp-head button{min-height:44px}
+.vp-text{white-space:pre-wrap;word-break:break-word;font:inherit;line-height:1.7;margin:8px 0 0}
+.vp-form{display:grid;gap:10px;margin-top:12px}
+.vp-form label{display:grid;gap:6px}
+.vp-form input,.vp-form textarea{width:100%;box-sizing:border-box;min-height:44px}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}

@@ -119,3 +119,16 @@ assert.ok(!appJs.includes('beforeinstallprompt'));
 assert.ok(appJs.includes("serviceWorker.register('sw.js')"));
 assert.ok(appJs.includes('SESSION_KEY')); // session choice persisted
 console.log('PWA checks passed.');
+
+// Viewpoints: local-only, newest first
+const { parseViewpoints } = app;
+const vps = parseViewpoints({ viewpoints: [
+  { id: 'a', date: '2026-12-20', text: '舊', createdAt: '2026-12-20T00:00:00Z' },
+  { id: 'b', date: '2026-12-21', text: '新', createdAt: '2026-12-21T00:00:00Z' },
+  { id: 'c', date: '2026-12-21', text: '  ', createdAt: '' },
+]});
+assert.equal(vps.length, 2);
+assert.equal(vps[0].id, 'b'); // newest on top
+assert.ok(indexHtml.includes('id="vpForm"') && indexHtml.includes('作手觀點'));
+assert.ok(appJs.includes('VIEWPOINTS_KEY') && appJs.includes('viewpoints }')); // backup includes viewpoints
+console.log('Viewpoint checks passed.');

@@ -4,6 +4,7 @@ const HOLDINGS_KEY = 'inventory-pl.holdings.v1';
 const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v2';
 const SESSION_KEY = 'inventory-pl.session.v1';
 const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
+const VIEWPOINTS_KEY = 'inventory-pl.viewpoints.v1'; // local only, never uploaded
 const SESSION_LABEL = { overnight: '夜盤', pre: '盤前', regular: '正常盤', after: '盤後' };
 const SESSION_ORDER = ['overnight', 'pre', 'regular', 'after'];
 
@@ -18,6 +19,17 @@ function validateHolding(h) {
   if (!Number.isFinite(cost) || cost < 0) throw new Error('平均成本不能是負數');
   return { symbol, shares, cost };
 }
+
+function parseViewpoints(raw) {
+  const arr = Array.isArray(raw) ? raw : raw?.viewpoints;
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(v => v && typeof v.text === 'string' && v.text.trim())
+    .map(v => ({ id: String(v.id || `${v.date || ''}-${Math.random().toString(36).slice(2, 8)}`),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') ? v.date : '',
+      text: v.text.trim(), createdAt: v.createdAt || '' }))
+    .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)); // newest first
+}
+
 function parseHoldings(raw) {
   const arr = Array.isArray(raw) ? raw : raw?.holdings;
   if (!Array.isArray(arr)) throw new Error('備份格式不正確');
@@ -144,12 +156,13 @@ function calcHolding(holding, quote, wantedSession) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
+  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let holdings = [];
+  let viewpoints = [];
   let quoteCache = {};
   let editingSymbol = null;
 
@@ -163,9 +176,11 @@ if (typeof document !== 'undefined') {
   function loadLocal() {
     try { holdings = parseHoldings(JSON.parse(localStorage.getItem(HOLDINGS_KEY) || '[]')); } catch { holdings = []; }
     try { quoteCache = JSON.parse(localStorage.getItem(QUOTE_CACHE_KEY) || '{}') || {}; } catch { quoteCache = {}; }
+    try { viewpoints = parseViewpoints(JSON.parse(localStorage.getItem(VIEWPOINTS_KEY) || '[]')); } catch { viewpoints = []; }
     $('sessionSelect').value = localStorage.getItem(SESSION_KEY) || 'auto';
   }
   function saveHoldings() { localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings)); }
+  function saveViewpoints() { try { localStorage.setItem(VIEWPOINTS_KEY, JSON.stringify(viewpoints)); } catch {} }
   function saveCache() { try { localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(quoteCache)); } catch {} }
   function quoteFor(symbol) { return quoteCache[symbol] || null; }
 
@@ -302,16 +317,44 @@ if (typeof document !== 'undefined') {
   $('cancelEditBtn').onclick = stopEdit;
   $('sessionSelect').onchange = render;
   $('refreshBtn').onclick = () => refresh();
+
+  const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function renderViewpoints() {
+    $('vpEmpty').hidden = viewpoints.length > 0;
+    $('vpList').innerHTML = viewpoints.map((v, i) => `
+      <article class="vp-item">
+        <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''}</strong>
+        <button type="button" data-vp-delete="${esc(v.id)}">刪除</button></div>
+        <details ${i === 0 ? 'open' : ''}><summary>全文</summary><pre class="vp-text">${esc(v.text)}</pre></details>
+      </article>`).join('');
+    document.querySelectorAll('[data-vp-delete]').forEach(btn => btn.onclick = () => {
+      if (!confirm('刪除這篇作手觀點？')) return;
+      viewpoints = viewpoints.filter(v => v.id !== btn.dataset.vpDelete);
+      saveViewpoints(); renderViewpoints(); notice('已刪除該篇作手觀點（只影響這台裝置）。');
+    });
+  }
+  $('vpDate').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+  $('vpForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('vpText').value.trim();
+    if (!text) return;
+    viewpoints = parseViewpoints([...viewpoints, { id: `vp-${Date.now()}`, date: $('vpDate').value, text, createdAt: new Date().toISOString() }]);
+    saveViewpoints(); renderViewpoints();
+    $('vpText').value = '';
+    notice('作手觀點已新增，只存在這台裝置。');
+  });
   $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: 'inventory-pl', version: 1, exportedAt: new Date().toISOString(), holdings }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'inventory-pl', version: 2, exportedAt: new Date().toISOString(), holdings, viewpoints }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-pl-backup.json'; a.click(); URL.revokeObjectURL(a.href);
   };
   $('importInput').onchange = async e => {
     const file = e.target.files[0]; if (!file) return;
     try {
-      holdings = parseHoldings(JSON.parse(await file.text()));
+      const data = JSON.parse(await file.text());
+      holdings = parseHoldings(data);
+      if (Array.isArray(data?.viewpoints)) { viewpoints = parseViewpoints(data); saveViewpoints(); renderViewpoints(); }
       saveHoldings(); stopEdit(); await refresh();
-      notice('備份已匯入，庫存只存在這台裝置。');
+      notice('備份已匯入，庫存與作手觀點只存在這台裝置。');
     } catch (err) { notice(`匯入失敗：${err.message}`); }
     e.target.value = '';
   };
@@ -329,5 +372,6 @@ if (typeof document !== 'undefined') {
 
   loadLocal();
   render();
+  renderViewpoints();
   refresh();
 }

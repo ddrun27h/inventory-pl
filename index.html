@@ -71,6 +71,17 @@
     </form>
   </section>
 
+  <section class="viewpoints" aria-label="作手觀點">
+    <h2>作手觀點</h2>
+    <p id="vpEmpty" class="vp-empty" hidden>還沒有作手觀點。從空間複製過來，貼在下面新增；只存在這台裝置的瀏覽器，不上傳、不公開。</p>
+    <div id="vpList" class="vp-list"></div>
+    <form id="vpForm" class="vp-form">
+      <label>日期<input id="vpDate" type="date" required></label>
+      <label>內容<textarea id="vpText" required rows="8" placeholder="把作手觀點全文貼在這裡"></textarea></label>
+      <div class="form-actions"><button type="submit">新增作手觀點</button></div>
+    </form>
+  </section>
+
 </main>
 <script src="app.js"></script>
 </body>
