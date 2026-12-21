@@ -343,6 +343,14 @@ if (typeof document !== 'undefined') {
         }).catch(() => {});
     });
   }
+  // Personal link: #k=<key> stores the key once, then strips it from the URL.
+  try {
+    const m = location.hash.match(/[#&]k=([^&]+)/);
+    if (m) {
+      localStorage.setItem(VP_SYNC_KEY, decodeURIComponent(m[1]).trim());
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch {}
   updateOfflineBanner();
   loadCache();
   render();

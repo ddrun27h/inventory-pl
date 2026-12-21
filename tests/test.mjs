@@ -185,3 +185,7 @@ assert.equal(decSync.holdings[0].symbol, 'TEST');
 assert.equal(decSync.viewpoints[0].text, '觀點');
 assert.equal(app.calcHolding(decSync.holdings[0], decSync.quotes.TEST, 'overnight').picked.fallback, true);
 console.log('Full sync checks passed.');
+
+assert.ok(appJs.includes('#k=') || appJs.includes('[#&]k='));
+assert.ok(appJs.includes('history.replaceState'));
+console.log('Key-link checks passed.');
