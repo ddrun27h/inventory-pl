@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>庫存損益</title>
+<meta name="description" content="自己輸入庫存、只存在自己瀏覽器的美股庫存損益工具。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>庫存損益</h1>
+    <p class="sub">庫存只存在你自己的瀏覽器，不上傳。</p>
+  </div>
+  <button id="refreshBtn" type="button">更新價格</button>
+</header>
+
+<main>
+  <section class="summary" aria-label="總覽">
+    <div class="stat"><span>總市值</span><strong id="totalValue">—</strong></div>
+    <div class="stat"><span>總未實現損益</span><strong id="totalUnrealized">—</strong></div>
+    <div class="stat"><span>今日損益</span><strong id="totalDay">—</strong><small>以各股前一正常盤收盤為基準</small></div>
+    <div class="stat"><span>價格狀態</span><strong id="priceState" class="small-strong">讀取中</strong><small id="priceMeta"></small></div>
+  </section>
+
+  <section class="toolbar" aria-label="盤別與備份">
+    <label>顯示盤別
+      <select id="sessionSelect">
+        <option value="auto">自動（最新一盤）</option>
+        <option value="overnight">夜盤</option>
+        <option value="pre">盤前</option>
+        <option value="regular">正常盤</option>
+        <option value="after">盤後</option>
+      </select>
+    </label>
+    <div class="toolbar-actions">
+      <button id="exportBtn" type="button">匯出備份</button>
+      <label class="file-btn">匯入備份<input id="importInput" type="file" accept="application/json,.json" hidden></label>
+    </div>
+  </section>
+
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+  <section id="emptyState" class="empty" hidden>
+    <h2>還沒有庫存</h2>
+    <p>在下面新增第一檔：代號、股數、平均成本。每個人打開都是空的，輸入的庫存只存在這台裝置的瀏覽器裡，別人看不到，你也看不到別人的。清掉瀏覽器資料或換裝置前，先匯出備份。</p>
+  </section>
+
+  <section id="holdings" class="holdings" aria-label="持股列表"></section>
+
+  <section class="editor" aria-label="新增或編輯持股">
+    <h2 id="editorTitle">新增持股</h2>
+    <form id="holdingForm">
+      <label>股票代號<input id="symbolInput" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="例如 AAPL"></label>
+      <label>股數<input id="sharesInput" required type="number" min="0" step="any" inputmode="decimal" placeholder="例如 10"></label>
+      <label>平均成本（美元）<input id="costInput" required type="number" min="0" step="any" inputmode="decimal" placeholder="例如 200"></label>
+      <div class="form-actions">
+        <button id="saveBtn" type="submit">新增</button>
+        <button id="cancelEditBtn" type="button" hidden>取消編輯</button>
+      </div>
+    </form>
+    <p class="hint">清單外代號會在新增或打開頁面時即時補抓價格；補抓只送出股票代號，不送股數與成本。</p>
+  </section>
+
+  <footer>
+    <p>價格為各盤收盤快照（盤前／正常盤／盤後／夜盤），不是即時跳動報價；缺資料或無成交時沿用前一盤並標示。免費來源可能延遲或中斷，請以券商報價為準。本工具不構成投資建議。</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
