@@ -520,12 +520,17 @@ if (typeof document !== 'undefined') {
   function applyTheme(mode) {
     if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
     else delete document.documentElement.dataset.theme;
+    // Browser control bar follows the chosen theme, not just the system.
+    const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    const meta = document.getElementById('themeColor');
+    if (meta) meta.content = dark ? '#1d1a17' : '#f4f1ec';
     $('themeBtn').textContent = THEME_LABEL[mode] || THEME_LABEL.system;
     $('themeBtn').setAttribute('aria-label', `深淺色：${THEME_LABEL[mode] || THEME_LABEL.system}，點按切換`);
   }
   let themeMode = localStorage.getItem(THEME_KEY) || 'system';
   if (!THEME_ORDER.includes(themeMode)) themeMode = 'system';
   applyTheme(themeMode);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applyTheme(themeMode));
   $('themeBtn').addEventListener('click', () => {
     themeMode = THEME_ORDER[(THEME_ORDER.indexOf(themeMode) + 1) % THEME_ORDER.length];
     localStorage.setItem(THEME_KEY, themeMode);

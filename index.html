@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>庫存損益</title>
 <meta name="description" content="跟空間同步的庫存損益鏡像：庫存、收盤價與作手觀點加密同步，只看不改。">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f1ec">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1a17">
+<meta id="themeColor" name="theme-color" content="#f4f1ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="庫存損益">
-<script>try{var t=localStorage.getItem('inventory-pl.theme.v1');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261221j">
+<script>try{var t=localStorage.getItem('inventory-pl.theme.v1');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;var dark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.getElementById('themeColor').content=dark?'#1d1a17':'#f4f1ec'}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=20261221k">
 </head>
 <body>
 <header class="topbar">
@@ -75,6 +74,6 @@
 <dialog id="chartDialog" class="chart-dialog"><div id="chartDialogBody"></div><form method="dialog"><button type="submit">關閉</button></form></dialog>
 
 </main>
-<script src="app.js?v=20261221j"></script>
+<script src="app.js?v=20261221k"></script>
 </body>
 </html>
