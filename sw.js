@@ -3,7 +3,7 @@
 // so a stale price can never be served as if it were freshly fetched.
 // Holdings/quotes live in localStorage; offline the page shows that local
 // cache and labels it as offline.
-const CACHE = 'inventory-pl-shell-v3';
+const CACHE = 'inventory-pl-shell-v4';
 const SHELL = [
   './',
   './index.html',

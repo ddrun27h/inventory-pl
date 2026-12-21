@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="庫存損益">
 <script>try{var t=localStorage.getItem('inventory-pl.theme.v1');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261221h">
+<link rel="stylesheet" href="style.css?v=20261221i">
 </head>
 <body>
 <header class="topbar">
@@ -32,6 +32,7 @@
   <button id="tabViewpoints" type="button" class="tab">作手觀點</button>
 </nav>
 <main>
+<p id="syncState" class="vp-empty sync-state" role="status" aria-live="polite">同步中…</p>
 <div id="panelHoldings">
   <section class="summary" aria-label="總覽">
     <div class="stat"><span>總市值</span><strong id="totalValue">—</strong></div>
@@ -63,7 +64,6 @@
 
   <section id="holdings" class="holdings" aria-label="持股列表"></section>
 
-  <p id="syncState" class="vp-empty sync-state">同步中…</p>
 </div>
 <div id="panelViewpoints" hidden>
   <section class="viewpoints" aria-label="作手觀點">
@@ -74,6 +74,6 @@
 <dialog id="chartDialog" class="chart-dialog"><div id="chartDialogBody"></div><form method="dialog"><button type="submit">關閉</button></form></dialog>
 
 </main>
-<script src="app.js?v=20261221h"></script>
+<script src="app.js?v=20261221i"></script>
 </body>
 </html>
