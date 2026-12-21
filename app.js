@@ -1,6 +1,7 @@
 'use strict';
 const HOLDINGS_KEY = 'inventory-pl.holdings.v1';
-const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v1';
+// v2: close-only cache. v1 could contain intraday latest-trade prices; discard it.
+const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v2';
 const SESSION_KEY = 'inventory-pl.session.v1';
 const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
 const SESSION_LABEL = { overnight: '夜盤', pre: '盤前', regular: '正常盤', after: '盤後' };
@@ -36,30 +37,72 @@ function sessionForEtTime(hour, minute) {
   if (m >= 960 && m <= 1200) return 'after'; // 20:00 print is the after-hours close
   return 'overnight';
 }
-function parseRobinhoodQuote(symbol, q) {
+function addDaysEt(dateStr, days) {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+// Session end in ET wall-clock minutes, for the session instance a trade belongs to.
+// overnight 20:00-04:00, pre 04:00-09:30, regular 09:30-16:00, after 16:00-20:00.
+function sessionEndEt(session, tradeEt) {
+  if (session === 'pre') return { date: tradeEt.date, minute: 570 };
+  if (session === 'regular') return { date: tradeEt.date, minute: 960 };
+  if (session === 'after') return { date: tradeEt.date, minute: 1200 };
+  // overnight: evening trades end next morning 04:00; early-morning trades end that 04:00
+  return tradeEt.hour >= 20
+    ? { date: addDaysEt(tradeEt.date, 1), minute: 240 }
+    : { date: tradeEt.date, minute: 240 };
+}
+function isSessionClosed(session, tradeEt, now) {
+  const end = sessionEndEt(session, tradeEt);
+  const n = etParts(now);
+  const nowMinute = n.hour * 60 + n.minute;
+  return n.date > end.date || (n.date === end.date && nowMinute >= end.minute);
+}
+// Close-only parsing: a price is stored only if its session has already closed.
+// In-progress latest trades are reported as pending (metadata only, no price kept),
+// never stored and never used for P/L. $0 and no-trade placeholders are rejected.
+function parseRobinhoodQuote(symbol, q, now = new Date()) {
   if (!q || normalizeSymbol(q.symbol) !== normalizeSymbol(symbol)) return null;
+  if (q.has_traded === false) return null;
   const sessions = {};
-  const reg = parseFloat(q.last_trade_price);
-  if (validPrice(reg) && q.venue_last_trade_time) {
-    const d = new Date(q.venue_last_trade_time);
-    if (!Number.isNaN(d)) sessions.regular = { price: reg, time: d.toISOString(), tradeDate: etParts(d).date, source: 'Robinhood 即時補抓' };
-  }
+  const pendingSessions = [];
+  const prev = parseFloat(q.previous_close);
+  const previousClose = validPrice(prev) ? prev : null;
+  const accept = (session, price, d) => {
+    if (!validPrice(price) || Number.isNaN(d)) return;
+    if (d.getTime() > now.getTime() + 5 * 60 * 1000) return; // future-dated: not trustworthy
+    if (now.getTime() - d.getTime() > 10 * 24 * 3600 * 1000) return; // stale echo, not a session close
+    const et = etParts(d);
+    if (isSessionClosed(session, et, now)) {
+      sessions[session] = { price, time: d.toISOString(), tradeDate: et.date, source: 'Robinhood 收盤價' };
+    } else {
+      pendingSessions.push({ session, tradeDate: et.date, time: d.toISOString() });
+    }
+  };
+  accept('regular', parseFloat(q.last_trade_price),
+    q.venue_last_trade_time ? new Date(q.venue_last_trade_time) : new Date(NaN));
   const nonReg = parseFloat(q.last_non_reg_trade_price ?? q.last_extended_hours_trade_price);
-  if (validPrice(nonReg) && q.venue_last_non_reg_trade_time) {
+  if (q.venue_last_non_reg_trade_time) {
     const d = new Date(q.venue_last_non_reg_trade_time);
     if (!Number.isNaN(d)) {
       const et = etParts(d); const s = sessionForEtTime(et.hour, et.minute);
-      if (s !== 'regular') sessions[s] = { price: nonReg, time: d.toISOString(), tradeDate: et.date, source: 'Robinhood 即時補抓' };
+      // No-trade placeholder: source echoes previous close with a trade date on/before
+      // the previous-close date. A genuine trade that day is sacrificed to the fallback
+      // rather than risk inventing a session close that never traded.
+      const placeholder = previousClose != null && nonReg === previousClose
+        && q.previous_close_date && et.date <= q.previous_close_date;
+      if (s !== 'regular' && !placeholder) accept(s, nonReg, d);
     }
   }
-  if (!Object.keys(sessions).length) return null;
-  const prev = parseFloat(q.previous_close);
-  return { tradeDate: sessions.regular?.tradeDate || null, previousClose: validPrice(prev) ? prev : null, previousCloseDate: q.previous_close_date || null, sessions, fetchedAt: new Date().toISOString() };
+  if (!Object.keys(sessions).length && !pendingSessions.length && previousClose == null) return null;
+  return { tradeDate: sessions.regular?.tradeDate || null, previousClose, previousCloseDate: q.previous_close_date || null, sessions, pendingSessions, fetchedAt: now.toISOString() };
 }
 function mergeQuote(base, extra) {
-  if (!base) return extra || null;
-  if (!extra) return base;
+  if (!extra) return base || null;
+  if (!base) { const { pendingSessions, ...rest } = extra; return rest; }
   const out = { ...base, sessions: { ...(base.sessions || {}) } };
+  delete out.pendingSessions;
   for (const s of SESSION_ORDER) {
     const inc = extra.sessions?.[s];
     if (inc && validPrice(inc.price) && (!out.sessions[s] || inc.time >= out.sessions[s].time)) out.sessions[s] = inc;
@@ -101,7 +144,7 @@ function calcHolding(holding, quote, wantedSession) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime };
+  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
@@ -157,16 +200,24 @@ if (typeof document !== 'undefined') {
     fetching = true;
     const btn = $('refreshBtn');
     btn.disabled = true; btn.textContent = '抓取中…'; btn.setAttribute('aria-busy', 'true');
-    notice(`抓取價格中…只抓你輸入的 ${holdings.length} 檔。`);
+    notice(`抓取收盤價中…只抓你輸入的 ${holdings.length} 檔。`);
     const failures = [];
+    const pending = [];
     try {
-      await Promise.all(holdings.map(async h => { try { await fetchInstant(h.symbol); } catch { failures.push(h.symbol); } }));
+      await Promise.all(holdings.map(async h => {
+        try {
+          const parsed = await fetchInstant(h.symbol);
+          for (const p of parsed.pendingSessions || []) pending.push(`${h.symbol} ${SESSION_LABEL[p.session]}`);
+        } catch { failures.push(h.symbol); }
+      }));
       const fetchedAt = new Date().toISOString();
       try { localStorage.setItem(LAST_FETCH_KEY, fetchedAt); } catch {}
       render();
       const okCount = holdings.length - failures.length;
-      if (failures.length) notice(`已更新 ${okCount} 檔；${failures.join('、')} 抓取失敗，沿用這台裝置上次的舊價（沒有舊價的顯示尚無價格）。抓取時間 ${fmtTime(fetchedAt)}。`);
-      else notice(`價格已更新，共 ${okCount} 檔。抓取時間 ${fmtTime(fetchedAt)}（台灣時間）。`);
+      const parts = [`收盤價已更新，共 ${okCount} 檔。抓取時間 ${fmtTime(fetchedAt)}（台灣時間）。`];
+      if (pending.length) parts.push(`${pending.join('、')}尚未收盤，不採用最新成交，沿用上一盤收盤。`);
+      if (failures.length) parts.push(`${failures.join('、')}抓取失敗，沿用這台裝置上次的收盤價（沒有舊價的顯示尚無價格）。`);
+      notice(parts.join(''));
     } finally {
       fetching = false;
       btn.disabled = false; btn.textContent = '抓取價格'; btn.removeAttribute('aria-busy');
@@ -193,9 +244,9 @@ if (typeof document !== 'undefined') {
 
     $('holdings').innerHTML = rows.map(r => {
       const h = r.holding;
-      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔價格，按「抓取價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
+      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔收盤價（可能尚未收盤或無成交），收盤後按「抓取價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
       const p = r.picked;
-      const fallback = p.fallback ? `<span class="fallback">${SESSION_LABEL[p.requested]}無資料，沿用${SESSION_LABEL[p.session]}</span> · ` : '';
+      const fallback = p.fallback ? `<span class="fallback">${SESSION_LABEL[p.requested]}尚未收盤或無成交，沿用${SESSION_LABEL[p.session]}收盤</span> · ` : '';
       return `<article class="holding">
         <div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div>
         <div class="price"><strong>${money(r.price)}</strong><div class="change ${cls(r.dayChange)}">${r.dayChange == null ? '—' : `${r.dayChange > 0 ? '+' : ''}${r.dayChange.toFixed(2)} (${pct(r.dayChangePct)})`}</div></div></div>
@@ -205,7 +256,7 @@ if (typeof document !== 'undefined') {
           <div><span>今日損益</span><b class="${cls(r.dayPnl)}">${signedMoney(r.dayPnl)}</b></div>
           <div><span>前一正常盤收盤</span><b>${money(r.previousClose)}</b></div>
         </div>
-        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}${p.session === sessionForEtTime(etParts(new Date()).hour, etParts(new Date()).minute) && p.tradeDate === etParts(new Date()).date ? '最新成交（尚未收盤）' : '收盤快照'} · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '本機快取'}</div>
+        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}收盤價 · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '本機快取'}</div>
         <div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div>
       </article>`;
     }).join('');
@@ -239,7 +290,12 @@ if (typeof document !== 'undefined') {
       holdings = holdings.filter(x => x.symbol !== editingSymbol && x.symbol !== h.symbol);
       holdings.push(h); holdings.sort((a, b) => a.symbol.localeCompare(b.symbol));
       saveHoldings(); stopEdit(); render();
-      notice(`抓 ${h.symbol} 價格中…`); try { await fetchInstant(h.symbol); notice(''); } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按抓取價格再試。`); } render();
+      notice(`抓 ${h.symbol} 收盤價中…`);
+      try {
+        const parsed = await fetchInstant(h.symbol);
+        notice(parsed.pendingSessions?.length ? `${h.symbol} 進行中的盤別尚未收盤，不採用最新成交，沿用上一盤收盤（沒有就等收盤後再抓）。` : '');
+      } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按抓取價格再試。`); }
+      render();
     } catch (err) { notice(err.message); }
   });
   $('cancelEditBtn').onclick = stopEdit;

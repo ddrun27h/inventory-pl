@@ -27,7 +27,7 @@
   <section class="toolbar" aria-label="盤別與備份">
     <label>顯示盤別
       <select id="sessionSelect">
-        <option value="auto">自動（最新一盤）</option>
+        <option value="auto">自動（最新已收盤）</option>
         <option value="overnight">夜盤</option>
         <option value="pre">盤前</option>
         <option value="regular">正常盤</option>
@@ -60,11 +60,11 @@
         <button id="cancelEditBtn" type="button" hidden>取消編輯</button>
       </div>
     </form>
-    <p class="hint">只抓你輸入的代號，在新增、打開頁面或按「抓取價格」時抓價；只送出股票代號，不送股數與成本。</p>
+    <p class="hint">只抓你輸入的代號，在新增、打開頁面或按「抓取價格」時抓價；只認各盤收盤價，進行中的最新成交不採用。只送出股票代號，不送股數與成本。</p>
   </section>
 
   <footer>
-    <p>價格只抓你輸入的代號並快取在這台裝置；進行中的盤別是最新成交、尚未收盤，缺資料或無成交時沿用前一盤並標示。免費來源可能延遲或中斷，請以券商報價為準。本工具不構成投資建議。</p>
+    <p>價格只抓你輸入的代號並快取在這台裝置；只認各盤收盤價，進行中的盤別尚未收盤時沿用上一盤收盤，缺資料或無成交也沿用前一盤並標示。免費來源可能延遲或中斷，請以券商報價為準。本工具不構成投資建議。</p>
   </footer>
 </main>
 <script src="app.js"></script>

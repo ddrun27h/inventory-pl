@@ -23,14 +23,65 @@ assert.equal(fb.session, 'regular');
 assert.equal(fb.fallback, true);
 assert.equal(fb.requested, 'overnight');
 
-// Robinhood parsing: regular + after-hours classification, zero rejected
-const rh = app.parseRobinhoodQuote('AAPL', {
+// Robinhood parsing, close-only: after both sessions closed, both closes stored
+const rhQuote = {
   symbol: 'AAPL', last_trade_price: '338.030000', venue_last_trade_time: '2026-12-18T20:59:59Z',
   last_non_reg_trade_price: '338.625000', venue_last_non_reg_trade_time: '2026-12-19T00:59:16Z',
   previous_close: '328.730000', previous_close_date: '2026-12-17',
-});
+};
+const rh = app.parseRobinhoodQuote('AAPL', rhQuote, new Date('2026-12-19T01:30:00Z')); // Fri 20:30 ET
 assert.equal(rh.sessions.regular.price, 338.03);
 assert.equal(rh.sessions.after.price, 338.625);
-assert.equal(app.parseRobinhoodQuote('AAPL', { symbol: 'AAPL', last_trade_price: '0', venue_last_trade_time: '2026-12-18T20:59:59Z' }), null);
+assert.equal(rh.pendingSessions.length, 0);
+
+// Pressing during regular hours: intraday latest trade NOT stored, pre close is
+const intraday = app.parseRobinhoodQuote('AAPL', {
+  symbol: 'AAPL', last_trade_price: '340.000000', venue_last_trade_time: '2026-12-18T16:59:00Z', // 11:59 ET
+  last_non_reg_trade_price: '339.000000', venue_last_non_reg_trade_time: '2026-12-18T14:20:00Z', // 09:20 ET pre
+  previous_close: '328.730000', previous_close_date: '2026-12-17',
+}, new Date('2026-12-18T17:00:00Z')); // 12:00 ET, regular in progress
+assert.equal(intraday.sessions.regular, undefined);
+assert.equal(intraday.sessions.pre.price, 339);
+assert.deepEqual(intraday.pendingSessions.map(p => p.session), ['regular']);
+assert.equal('price' in intraday.pendingSessions[0], false); // pending price never kept
+// P/L therefore uses the pre close, not the intraday print
+assert.equal(app.calcHolding({ symbol: 'AAPL', shares: 1, cost: 300 }, app.mergeQuote(null, intraday), 'auto').price, 339);
+
+// Pressing during after-hours: after latest trade pending, regular close stored
+const afterOpen = app.parseRobinhoodQuote('AAPL', rhQuote, new Date('2026-12-18T23:00:00Z')); // 18:00 ET
+assert.equal(afterOpen.sessions.regular.price, 338.03);
+assert.equal(afterOpen.sessions.after, undefined); // its last trade is still in the future here
+const afterLive = app.parseRobinhoodQuote('AAPL', {
+  ...rhQuote, last_non_reg_trade_price: '339.500000', venue_last_non_reg_trade_time: '2026-12-18T22:59:00Z',
+}, new Date('2026-12-18T23:00:00Z'));
+assert.equal(afterLive.sessions.after, undefined);
+assert.deepEqual(afterLive.pendingSessions.map(p => p.session), ['after']);
+
+// Overnight in progress (evening): rejected until 04:00 ET next morning
+const overnightQuote = {
+  symbol: 'AAPL', last_trade_price: '338.030000', venue_last_trade_time: '2026-12-18T20:59:59Z',
+  last_non_reg_trade_price: '337.000000', venue_last_non_reg_trade_time: '2026-12-19T02:30:00Z', // Fri 21:30 ET
+  previous_close: '328.730000', previous_close_date: '2026-12-17',
+};
+const onLive = app.parseRobinhoodQuote('AAPL', overnightQuote, new Date('2026-12-19T03:00:00Z')); // 22:00 ET
+assert.equal(onLive.sessions.overnight, undefined);
+assert.deepEqual(onLive.pendingSessions.map(p => p.session), ['overnight']);
+const onClosed = app.parseRobinhoodQuote('AAPL', overnightQuote, new Date('2026-12-19T09:30:00Z')); // Sat 04:30 ET
+assert.equal(onClosed.sessions.overnight.price, 337);
+
+// $0 rejected (regular-only $0 quote is unusable; $0 non-reg does not poison regular)
+assert.equal(app.parseRobinhoodQuote('AAPL', { symbol: 'AAPL', last_trade_price: '0', venue_last_trade_time: '2026-12-18T20:59:59Z' }, new Date('2026-12-19T01:30:00Z')), null);
+const zeroNonReg = app.parseRobinhoodQuote('AAPL', { ...rhQuote, last_non_reg_trade_price: '0' }, new Date('2026-12-19T01:30:00Z'));
+assert.equal(zeroNonReg.sessions.after, undefined);
+assert.equal(zeroNonReg.sessions.regular.price, 338.03);
+
+// No-trade placeholder: non-reg echoes previous close dated on/before previous-close date
+const placeholder = app.parseRobinhoodQuote('AAPL', {
+  symbol: 'AAPL', last_trade_price: '338.030000', venue_last_trade_time: '2026-12-18T20:59:59Z',
+  last_non_reg_trade_price: '328.730000', venue_last_non_reg_trade_time: '2026-12-18T01:00:00Z', // Dec 17 20:00 ET
+  previous_close: '328.730000', previous_close_date: '2026-12-17',
+}, new Date('2026-12-19T01:30:00Z'));
+assert.equal(placeholder.sessions.after, undefined);
+assert.equal(placeholder.sessions.regular.price, 338.03); // falls back to regular close
 
 console.log('All tests passed.');
