@@ -192,3 +192,7 @@ console.log('Full sync checks passed.');
 assert.ok(appJs.includes('#k=') || appJs.includes('[#&]k='));
 assert.ok(appJs.includes('history.replaceState'));
 console.log('Key-link checks passed.');
+
+assert.equal(app.parseSyncCode('?c=Ab3dEf78',''), 'Ab3dEf78');
+assert.equal(app.parseSyncCode('','#k=longkey'), 'longkey');
+assert.equal(app.parseSyncCode('?c=short',''), '');

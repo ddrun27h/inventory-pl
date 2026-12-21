@@ -40,6 +40,13 @@ function parseViewpoints(raw) {
 // AES-GCM + PBKDF2-SHA256 envelope shared by viewpoints.enc.json and
 // holdings.enc.json. Public files are ciphertext only; the key and the
 // GitHub token live solely in this device's localStorage.
+// Short link: ?c=<8-char code> (easy to type on a work PC) or legacy #k=<key>.
+function parseSyncCode(search, hash) {
+  const fromQuery = new URLSearchParams(search || '').get('c');
+  if (fromQuery && /^[A-Za-z0-9]{8}$/.test(fromQuery.trim())) return fromQuery.trim();
+  const m = String(hash || '').match(/[#&](?:k|c)=([^&]+)/);
+  return m ? decodeURIComponent(m[1]).trim() : '';
+}
 const b64ToBytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const bytesToB64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 async function deriveSyncKey(keyText, salt, iterations, usages) {
@@ -228,7 +235,7 @@ function parseSyncPayload(raw) {
   };
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, decryptJson, encryptJson, decideHoldingsSync, parseHoldingsPayload, parseSyncPayload, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
+  module.exports = { parseSyncCode, normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, decryptJson, encryptJson, decideHoldingsSync, parseHoldingsPayload, parseSyncPayload, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
@@ -379,12 +386,14 @@ if (typeof document !== 'undefined') {
         }).catch(() => {});
     });
   }
-  // Personal link: #k=<key> stores the key once, then strips it from the URL.
+  // Short link ?c=<code> / personal link #k=<key>: store once, strip from URL.
   try {
-    const m = location.hash.match(/[#&]k=([^&]+)/);
-    if (m) {
-      localStorage.setItem(VP_SYNC_KEY, decodeURIComponent(m[1]).trim());
-      history.replaceState(null, '', location.pathname + location.search);
+    const code = parseSyncCode(location.search, location.hash);
+    if (code) {
+      localStorage.setItem(VP_SYNC_KEY, code);
+      const params = new URLSearchParams(location.search); params.delete('c');
+      const qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : ''));
     }
   } catch {}
   updateOfflineBanner();
