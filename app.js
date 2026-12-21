@@ -106,9 +106,7 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let holdings = [];
-  let scheduledQuotes = {};
   let quoteCache = {};
-  let pricesGeneratedAt = null;
   let editingSymbol = null;
 
   const money = v => v == null || !Number.isFinite(v) ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -125,7 +123,7 @@ if (typeof document !== 'undefined') {
   }
   function saveHoldings() { localStorage.setItem(HOLDINGS_KEY, JSON.stringify(holdings)); }
   function saveCache() { try { localStorage.setItem(QUOTE_CACHE_KEY, JSON.stringify(quoteCache)); } catch {} }
-  function quoteFor(symbol) { return mergeQuote(scheduledQuotes[symbol] || null, quoteCache[symbol] || null); }
+  function quoteFor(symbol) { return quoteCache[symbol] || null; }
 
   async function fetchInstant(symbol) {
     const target = `https://api.robinhood.com/quotes/${encodeURIComponent(symbol.replace(/-/g, '.'))}/`;
@@ -150,24 +148,14 @@ if (typeof document !== 'undefined') {
     throw lastErr || new Error('即時補抓失敗');
   }
 
-  async function loadPrices() {
-    const r = await fetch(`prices.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error(`prices.json HTTP ${r.status}`);
-    const data = await r.json();
-    scheduledQuotes = data.symbols || {};
-    pricesGeneratedAt = data.generatedAt || null;
-  }
-
-  async function refresh({ instantAll = false } = {}) {
+  // Only symbols the user typed on this device are ever fetched.
+  async function refresh() {
+    if (!holdings.length) { render(); return; }
     notice('更新價格中…');
-    let scheduleOk = true;
-    try { await loadPrices(); } catch { scheduleOk = false; }
-    const needInstant = holdings.map(h => h.symbol).filter(s => instantAll || !scheduledQuotes[s]);
     const failures = [];
-    await Promise.all(needInstant.map(async s => { try { await fetchInstant(s); } catch { failures.push(s); } }));
+    await Promise.all(holdings.map(async h => { try { await fetchInstant(h.symbol); } catch { failures.push(h.symbol); } }));
     render();
-    if (!scheduleOk && failures.length) notice('排程價格檔與即時補抓都失敗，先顯示上次價格。');
-    else if (failures.length) notice(`這些代號即時補抓失敗，先沿用上次價格：${failures.join('、')}`);
+    if (failures.length) notice(`這些代號抓價失敗，先沿用這台裝置上次的價格：${failures.join('、')}`);
     else notice('');
   }
 
@@ -186,11 +174,11 @@ if (typeof document !== 'undefined') {
     $('totalDay').textContent = signedMoney(day);
     $('totalDay').className = cls(day);
     $('priceState').textContent = holdings.length === 0 ? '尚無庫存' : priced.length === holdings.length ? '已更新' : `${priced.length}/${holdings.length} 檔有價格`;
-    $('priceMeta').textContent = pricesGeneratedAt ? `排程價格檔 ${fmtTime(pricesGeneratedAt)}（台灣時間）` : '排程價格檔尚無資料';
+    $('priceMeta').textContent = '只抓你輸入的代號，價格存在這台裝置';
 
     $('holdings').innerHTML = rows.map(r => {
       const h = r.holding;
-      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">排程清單與即時補抓都還沒有這檔價格，按「更新價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
+      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔價格，按「更新價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
       const p = r.picked;
       const fallback = p.fallback ? `<span class="fallback">${SESSION_LABEL[p.requested]}無資料，沿用${SESSION_LABEL[p.session]}</span> · ` : '';
       return `<article class="holding">
@@ -202,7 +190,7 @@ if (typeof document !== 'undefined') {
           <div><span>今日損益</span><b class="${cls(r.dayPnl)}">${signedMoney(r.dayPnl)}</b></div>
           <div><span>前一正常盤收盤</span><b>${money(r.previousClose)}</b></div>
         </div>
-        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}收盤快照 · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '排程價格檔'}</div>
+        <div class="session-line">${fallback}${SESSION_LABEL[p.session]}${p.session === sessionForEtTime(etParts(new Date()).hour, etParts(new Date()).minute) && p.tradeDate === etParts(new Date()).date ? '最新成交（尚未收盤）' : '收盤快照'} · 價格時間 ${fmtTime(p.time)}（台灣時間）${p.tradeDate ? ` · 美股日期 ${p.tradeDate}` : ''} · 來源 ${p.source || '本機快取'}</div>
         <div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div>
       </article>`;
     }).join('');
@@ -236,12 +224,12 @@ if (typeof document !== 'undefined') {
       holdings = holdings.filter(x => x.symbol !== editingSymbol && x.symbol !== h.symbol);
       holdings.push(h); holdings.sort((a, b) => a.symbol.localeCompare(b.symbol));
       saveHoldings(); stopEdit(); render();
-      if (!scheduledQuotes[h.symbol]) { notice(`即時補抓 ${h.symbol} 價格中…`); try { await fetchInstant(h.symbol); notice(''); } catch { notice(`${h.symbol} 即時補抓失敗，庫存已存好，稍後按更新價格再試。`); } render(); }
+      notice(`抓 ${h.symbol} 價格中…`); try { await fetchInstant(h.symbol); notice(''); } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按更新價格再試。`); } render();
     } catch (err) { notice(err.message); }
   });
   $('cancelEditBtn').onclick = stopEdit;
   $('sessionSelect').onchange = render;
-  $('refreshBtn').onclick = () => refresh({ instantAll: true });
+  $('refreshBtn').onclick = () => refresh();
   $('exportBtn').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'inventory-pl', version: 1, exportedAt: new Date().toISOString(), holdings }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-pl-backup.json'; a.click(); URL.revokeObjectURL(a.href);
