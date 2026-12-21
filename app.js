@@ -2,6 +2,7 @@
 const HOLDINGS_KEY = 'inventory-pl.holdings.v1';
 const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v1';
 const SESSION_KEY = 'inventory-pl.session.v1';
+const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
 const SESSION_LABEL = { overnight: '夜盤', pre: '盤前', regular: '正常盤', after: '盤後' };
 const SESSION_ORDER = ['overnight', 'pre', 'regular', 'after'];
 
@@ -149,14 +150,27 @@ if (typeof document !== 'undefined') {
   }
 
   // Only symbols the user typed on this device are ever fetched.
+  let fetching = false;
   async function refresh() {
-    if (!holdings.length) { render(); return; }
-    notice('更新價格中…');
+    if (fetching) return;
+    if (!holdings.length) { notice('先新增持股，再抓價格。'); render(); return; }
+    fetching = true;
+    const btn = $('refreshBtn');
+    btn.disabled = true; btn.textContent = '抓取中…'; btn.setAttribute('aria-busy', 'true');
+    notice(`抓取價格中…只抓你輸入的 ${holdings.length} 檔。`);
     const failures = [];
-    await Promise.all(holdings.map(async h => { try { await fetchInstant(h.symbol); } catch { failures.push(h.symbol); } }));
-    render();
-    if (failures.length) notice(`這些代號抓價失敗，先沿用這台裝置上次的價格：${failures.join('、')}`);
-    else notice('');
+    try {
+      await Promise.all(holdings.map(async h => { try { await fetchInstant(h.symbol); } catch { failures.push(h.symbol); } }));
+      const fetchedAt = new Date().toISOString();
+      try { localStorage.setItem(LAST_FETCH_KEY, fetchedAt); } catch {}
+      render();
+      const okCount = holdings.length - failures.length;
+      if (failures.length) notice(`已更新 ${okCount} 檔；${failures.join('、')} 抓取失敗，沿用這台裝置上次的舊價（沒有舊價的顯示尚無價格）。抓取時間 ${fmtTime(fetchedAt)}。`);
+      else notice(`價格已更新，共 ${okCount} 檔。抓取時間 ${fmtTime(fetchedAt)}（台灣時間）。`);
+    } finally {
+      fetching = false;
+      btn.disabled = false; btn.textContent = '抓取價格'; btn.removeAttribute('aria-busy');
+    }
   }
 
   function render() {
@@ -174,11 +188,12 @@ if (typeof document !== 'undefined') {
     $('totalDay').textContent = signedMoney(day);
     $('totalDay').className = cls(day);
     $('priceState').textContent = holdings.length === 0 ? '尚無庫存' : priced.length === holdings.length ? '已更新' : `${priced.length}/${holdings.length} 檔有價格`;
-    $('priceMeta').textContent = '只抓你輸入的代號，價格存在這台裝置';
+    const lastFetchAt = localStorage.getItem(LAST_FETCH_KEY);
+    $('priceMeta').textContent = lastFetchAt ? `上次抓取 ${fmtTime(lastFetchAt)}（台灣時間）· 只抓你輸入的代號` : '只抓你輸入的代號，價格存在這台裝置';
 
     $('holdings').innerHTML = rows.map(r => {
       const h = r.holding;
-      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔價格，按「更新價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
+      if (!r.picked) return `<article class="holding"><div class="holding-head"><div><div class="symbol">${h.symbol}</div><div class="holding-meta">${h.shares} 股 · 平均成本 ${money(h.cost)}</div></div><div class="price"><strong>—</strong><div class="change flat">尚無價格</div></div></div><div class="session-line">還沒有這檔價格，按「抓取價格」再試。</div><div class="card-actions"><button data-edit="${h.symbol}">編輯</button><button data-delete="${h.symbol}">刪除</button></div></article>`;
       const p = r.picked;
       const fallback = p.fallback ? `<span class="fallback">${SESSION_LABEL[p.requested]}無資料，沿用${SESSION_LABEL[p.session]}</span> · ` : '';
       return `<article class="holding">
@@ -224,7 +239,7 @@ if (typeof document !== 'undefined') {
       holdings = holdings.filter(x => x.symbol !== editingSymbol && x.symbol !== h.symbol);
       holdings.push(h); holdings.sort((a, b) => a.symbol.localeCompare(b.symbol));
       saveHoldings(); stopEdit(); render();
-      notice(`抓 ${h.symbol} 價格中…`); try { await fetchInstant(h.symbol); notice(''); } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按更新價格再試。`); } render();
+      notice(`抓 ${h.symbol} 價格中…`); try { await fetchInstant(h.symbol); notice(''); } catch { notice(`${h.symbol} 抓價失敗，庫存已存好，稍後按抓取價格再試。`); } render();
     } catch (err) { notice(err.message); }
   });
   $('cancelEditBtn').onclick = stopEdit;

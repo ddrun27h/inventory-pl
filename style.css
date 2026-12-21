@@ -38,3 +38,6 @@ select,input{width:100%;min-width:0;border:1px solid var(--line);border-radius:1
 .form-actions{display:flex;gap:8px}.hint,footer{color:var(--muted);line-height:1.6;font-size:14px}
 .empty p{line-height:1.7;color:var(--muted)}
 footer{margin-top:18px}
+
+#refreshBtn{min-height:44px;padding:10px 18px;white-space:nowrap}
+#refreshBtn:disabled{opacity:.55;cursor:wait}
