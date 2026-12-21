@@ -132,3 +132,25 @@ assert.equal(vps[0].id, 'b'); // newest on top
 assert.ok(indexHtml.includes('id="vpForm"') && indexHtml.includes('作手觀點'));
 assert.ok(appJs.includes('VIEWPOINTS_KEY') && appJs.includes('viewpoints }')); // backup includes viewpoints
 console.log('Viewpoint checks passed.');
+
+// Encrypted sync: AES-GCM/PBKDF2 round trip, wrong key rejected, merge dedupes
+import { randomBytes, pbkdf2Sync, createCipheriv } from 'node:crypto';
+const testKey = 'test-key-0123456789-abcdefghijklmnopqrstuv';
+const salt = randomBytes(16), iv = randomBytes(12);
+const derived = pbkdf2Sync(testKey, salt, 310000, 32, 'sha256');
+const cipher = createCipheriv('aes-256-gcm', derived, iv);
+const plain = JSON.stringify({ viewpoints: [{ id: 'sync-9', date: '2026-12-21', text: '同步篇', createdAt: '2026-12-21T00:00:00Z' }] });
+const ct = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final(), cipher.getAuthTag()]);
+const enc = { v: 1, iterations: 310000, salt: salt.toString('base64'), iv: iv.toString('base64'), data: ct.toString('base64') };
+const decrypted = await app.decryptViewpoints(enc, testKey);
+assert.equal(decrypted[0].text, '同步篇');
+await assert.rejects(() => app.decryptViewpoints(enc, 'wrong-key-0123456789-abcdefghijklmnopqrst'));
+const merged = app.mergeViewpoints(decrypted, [
+  { id: 'local-dup', date: '2026-12-21', text: '同步篇', createdAt: '2026-12-21T01:00:00Z' },
+  { id: 'local-1', date: '2026-12-20', text: '本機篇', createdAt: '2026-12-20T00:00:00Z' },
+]);
+assert.equal(merged.length, 2); // duplicate manual copy dropped
+assert.equal(merged[0].source, '同步');
+assert.equal(merged[1].source, '本機');
+assert.ok(indexHtml.includes('id="vpKeyForm"'));
+console.log('Encrypted viewpoint sync checks passed.');

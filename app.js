@@ -5,6 +5,7 @@ const QUOTE_CACHE_KEY = 'inventory-pl.quoteCache.v2';
 const SESSION_KEY = 'inventory-pl.session.v1';
 const LAST_FETCH_KEY = 'inventory-pl.lastFetchAt.v1';
 const VIEWPOINTS_KEY = 'inventory-pl.viewpoints.v1'; // local only, never uploaded
+const VP_SYNC_KEY = 'inventory-pl.viewpointKey.v1'; // sync key, local only
 const SESSION_LABEL = { overnight: '夜盤', pre: '盤前', regular: '正常盤', after: '盤後' };
 const SESSION_ORDER = ['overnight', 'pre', 'regular', 'after'];
 
@@ -28,6 +29,31 @@ function parseViewpoints(raw) {
       date: /^\d{4}-\d{2}-\d{2}$/.test(v.date || '') ? v.date : '',
       text: v.text.trim(), createdAt: v.createdAt || '' }))
     .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)); // newest first
+}
+
+// Decrypt viewpoints.enc.json (AES-GCM, PBKDF2-SHA256). The public file is
+// ciphertext only; the key lives solely in this device's localStorage.
+async function decryptViewpoints(enc, keyText) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error('這個瀏覽器不支援解密');
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const material = await subtle.importKey('raw', new TextEncoder().encode(keyText.trim()), 'PBKDF2', false, ['deriveKey']);
+  const derived = await subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64(enc.salt), iterations: enc.iterations || 310000, hash: 'SHA-256' },
+    material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: b64(enc.iv) }, derived, b64(enc.data));
+  return parseViewpoints(JSON.parse(new TextDecoder().decode(plain)));
+}
+// Merge synced + local manual viewpoints, newest first, deduped by text.
+function mergeViewpoints(synced, local) {
+  const seen = new Set();
+  const out = [];
+  for (const v of [...synced.map(v => ({ ...v, source: '同步' })), ...local.map(v => ({ ...v, source: '本機' }))]) {
+    const sig = v.text.replace(/\s+/g, '');
+    if (seen.has(sig)) continue;
+    seen.add(sig); out.push(v);
+  }
+  return out.sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
 }
 
 function parseHoldings(raw) {
@@ -156,13 +182,14 @@ function calcHolding(holding, quote, wantedSession) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
+  module.exports = { normalizeSymbol, validateHolding, parseHoldings, parseViewpoints, decryptViewpoints, mergeViewpoints, parseRobinhoodQuote, mergeQuote, pickSession, calcHolding, sessionForEtTime, isSessionClosed };
 }
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let holdings = [];
-  let viewpoints = [];
+  let viewpoints = []; // local manual entries
+  let syncedViewpoints = [];
   let quoteCache = {};
   let editingSymbol = null;
 
@@ -320,19 +347,47 @@ if (typeof document !== 'undefined') {
 
   const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function renderViewpoints() {
-    $('vpEmpty').hidden = viewpoints.length > 0;
-    $('vpList').innerHTML = viewpoints.map((v, i) => `
+    const merged = mergeViewpoints(syncedViewpoints, viewpoints);
+    $('vpList').innerHTML = merged.map((v, i) => `
       <article class="vp-item">
-        <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''}</strong>
-        <button type="button" data-vp-delete="${esc(v.id)}">刪除</button></div>
+        <div class="vp-head"><strong>${esc(v.date || '未標日期')}${i === 0 ? ' · 最新' : ''} · ${v.source}</strong>
+        ${v.source === '本機' ? `<button type="button" data-vp-delete="${esc(v.id)}">刪除</button>` : ''}</div>
         <details ${i === 0 ? 'open' : ''}><summary>全文</summary><pre class="vp-text">${esc(v.text)}</pre></details>
       </article>`).join('');
+    if (!merged.length && !$('vpKeyForm').hidden) $('vpSyncState').textContent = '輸入同步鑰匙後，作手觀點會自動同步到這裡；也可以用下面手動新增。';
     document.querySelectorAll('[data-vp-delete]').forEach(btn => btn.onclick = () => {
       if (!confirm('刪除這篇作手觀點？')) return;
       viewpoints = viewpoints.filter(v => v.id !== btn.dataset.vpDelete);
       saveViewpoints(); renderViewpoints(); notice('已刪除該篇作手觀點（只影響這台裝置）。');
     });
   }
+  async function syncViewpoints() {
+    const key = (localStorage.getItem(VP_SYNC_KEY) || '').trim();
+    $('vpKeyForm').hidden = !!key;
+    if (!key) { $('vpSyncState').textContent = '作手觀點尚未同步：輸入同步鑰匙後自動同步，鑰匙只存在這台裝置。'; renderViewpoints(); return; }
+    try {
+      // Ciphertext is fetched from the repo directly, so Pages deploy list needs no change.
+      const r = await fetch(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/viewpoints.enc.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`同步檔讀不到（${r.status}）`);
+      syncedViewpoints = await decryptViewpoints(await r.json(), key);
+      $('vpSyncState').textContent = syncedViewpoints.length
+        ? `已自動同步 ${syncedViewpoints.length} 篇，最新 ${syncedViewpoints[0].date}。內容加密傳輸、只在這台裝置解開。`
+        : '已同步，目前沒有作手觀點。';
+    } catch (e) {
+      syncedViewpoints = [];
+      $('vpKeyForm').hidden = false;
+      $('vpSyncState').textContent = '同步失敗：鑰匙可能不正確，或同步檔還沒部署。確認鑰匙後重新儲存；手動新增的本機篇不受影響。';
+    }
+    renderViewpoints();
+  }
+  $('vpKeyForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const key = $('vpKey').value.trim();
+    if (!key) return;
+    localStorage.setItem(VP_SYNC_KEY, key);
+    $('vpKey').value = '';
+    syncViewpoints();
+  });
   $('vpDate').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
   $('vpForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -373,5 +428,6 @@ if (typeof document !== 'undefined') {
   loadLocal();
   render();
   renderViewpoints();
+  syncViewpoints();
   refresh();
 }
