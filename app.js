@@ -541,3 +541,5 @@ if (typeof document !== 'undefined') {
   render();
   syncAll();
 }
+
+// redeploy 2026-12-22
