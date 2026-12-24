@@ -434,6 +434,27 @@ if (typeof document !== 'undefined') {
       throw e;
     } finally { clearTimeout(timer); }
   }
+  // The embedded ciphertext rides inside app.js, but a cached old app.js
+  // would keep serving the old embedded copy. Re-fetch app.js bypassing
+  // cache and pull the embedded sync out of the fresh copy.
+  async function fetchEmbeddedCandidate(t) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const r = await fetch(`app.js?t=${t}`, { cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok) throw new Error(`同站內嵌同步讀不到（HTTP ${r.status}）`);
+      const text = await r.text();
+      const m = text.match(/const EMBEDDED_SYNC = (\{.*?\});\n\/\/ EMBEDDED_SYNC_END/s);
+      if (!m) throw new Error('同站內嵌同步格式不正確');
+      const enc = JSON.parse(m[1]);
+      if (!enc || !enc.data || !enc.salt) throw new Error('同站內嵌同步格式不正確');
+      return enc;
+    } catch (e) {
+      if (e.name === 'AbortError') throw new Error('同站內嵌同步逾時');
+      if (e instanceof TypeError) throw new Error('同站內嵌同步連不上');
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
   async function syncAll() {
     const key = syncKey();
     if (!key) { $('syncState').textContent = '請用專屬連結開啟一次（網址後面 ?c= 加 10 位數字密碼），庫存、收盤價、作手觀點會自動同步。'; render(); return; }
@@ -447,6 +468,7 @@ if (typeof document !== 'undefined') {
       const results = await Promise.allSettled([
         fetchSyncCandidate(`sync.enc.json?t=${t}`, '同站同步檔'),
         fetchSyncCandidate(`https://raw.githubusercontent.com/ddrun27h/inventory-pl/main/sync.enc.json?t=${t}`, '雲端同步檔'),
+        fetchEmbeddedCandidate(t),
       ]);
       const candidates = results.filter(r => r.status === 'fulfilled').map(r => r.value);
       const fetchErrors = results.filter(r => r.status === 'rejected').map(r => r.reason.message);
